@@ -31,6 +31,7 @@ function configurarPlanilha() {
     var a = ABAS[k], sh = ss.getSheetByName(a.nome) || ss.insertSheet(a.nome);
     sh.getRange(1, 1, 1, a.cab.length).setValues([a.cab]).setFontWeight('bold').setBackground('#1C1613').setFontColor('#F3EADD');
     sh.setFrozenRows(1);
+    sh.getRange(1, a.cab.indexOf('Mês') + 1, sh.getMaxRows(), 1).setNumberFormat('@');
     var r = sh.getRange(2, a.cab.indexOf('Status') + 1, sh.getMaxRows() - 1, 1);
     sh.setConditionalFormatRules([
       SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(STATUS.aprovada).setBackground('#D9EDDF').setFontColor('#2F6B43').setRanges([r]).build(),
@@ -53,7 +54,7 @@ function doGet(e) {
     if (!/^\d{4}-\d{2}$/.test(mes) || !COLECOES[col]) return json({ ok: false, erro: 'pedido inválido' });
     var sh = aba('status'), n = sh.getLastRow(), docs = {};
     if (n >= 2) sh.getRange(2, 1, n - 1, 9).getValues().forEach(function (r) {
-      if (String(r[0]) !== mes || String(r[8]) !== col) return;
+      if (textoMes(r[0]) !== mes || String(r[8]) !== col) return;
       var em = r[7] instanceof Date ? r[7].getTime() : 0;
       if (col === 'pareceres') docs[String(r[1])] = { status: chaveStatus(r[4]), comentario: String(r[5]), por: String(r[6]), em: em };
       else docs[String(r[1])] = { texto: String(r[5]), por: String(r[6]), em: em };
@@ -97,7 +98,7 @@ function doPost(e) {
   if (!lock.tryLock(20000)) return json({ ok: false, temporario: true, erro: 'planilha ocupada' });
   try {
     var agora = new Date();
-    aba('respostas').appendRow([agora, mes, item.rotulo, seguro(item.titulo), statusTxt, seguro(texto), seguro(nome), id]);
+    aba('respostas').appendRow([agora, "'" + mes, item.rotulo, seguro(item.titulo), statusTxt, seguro(texto), seguro(nome), id]);
     atualizarStatus([mes, id, item.rotulo, seguro(item.titulo), st ? STATUS[st] : (col === 'pareceres' ? '' : statusTxt), seguro(texto), seguro(nome), agora, col]);
     SpreadsheetApp.flush();
     if (uid) cache.put('uid_' + uid, '1', 21600);
@@ -112,9 +113,10 @@ function atualizarStatus(v) {
   var sh = aba('status'), n = sh.getLastRow(), linha = -1;
   if (n >= 2) {
     var k = sh.getRange(2, 1, n - 1, 9).getValues();
-    for (var i = 0; i < k.length; i++) if (String(k[i][0]) === v[0] && String(k[i][1]) === v[1] && String(k[i][8]) === v[8]) { linha = i + 2; break; }
+    for (var i = 0; i < k.length; i++) if (textoMes(k[i][0]) === v[0] && String(k[i][1]) === v[1] && String(k[i][8]) === v[8]) { linha = i + 2; break; }
   }
-  if (linha > 0) sh.getRange(linha, 1, 1, 9).setValues([v]); else sh.appendRow(v);
+  var g = v.slice(); g[0] = "'" + v[0]; // mês como texto, para o Planilhas não transformar em data
+  if (linha > 0) sh.getRange(linha, 1, 1, 9).setValues([g]); else sh.appendRow(g);
 }
 
 /* ============ E-mail ============ */
@@ -159,6 +161,8 @@ function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).set
 function limpar(s, max) { return String(s == null ? '' : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, max); }
 /* Impede que um texto começando com = + - @ vire fórmula na planilha */
 function seguro(s) { s = String(s); return /^[=+\-@]/.test(s) ? "'" + s : s; }
+/* O Planilhas pode ter transformado "2026-12" em data: volta para texto */
+function textoMes(v) { return v instanceof Date ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM') : String(v).trim(); }
 function chaveStatus(l) { for (var k in STATUS) if (STATUS[k] === l) return k; return ''; }
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
