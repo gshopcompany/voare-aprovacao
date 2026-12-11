@@ -24,10 +24,10 @@ li{margin-bottom:8px}ul{padding-left:20px;margin:6px 0 0}
 <button id="env" hidden>Enviar agora as respostas guardadas</button>
 <div class="box" id="b3" hidden></div>
 <p class="n">Tire um print desta tela e mande para a Débora.</p>
-<script src="../assets/config.js?v=6"></script>
+<script src="../assets/config.js?v=7"></script>
 <script>
 (function(){
-var VERSAO='6', MES='2026-12', API=((window.APROV_CONFIG||{}).API_URL||'').trim();
+var VERSAO='7', MES='2026-12', API=((window.APROV_CONFIG||{}).API_URL||'').trim();
 var NOMES={stories:'Stories diários',rio:'Campanha da confraternização',operacao:'Plano de execução'};
 var LAB={aprovada:'Aprovada',ajuste:'Pedir ajuste',trocar:'Trocar pauta','':'(só comentário)'};
 function $(i){return document.getElementById(i)}
@@ -52,7 +52,12 @@ $('b2').innerHTML=h;
 if(!API){$('b1').innerHTML='<span class="ruim">❌ Site sem endereço da planilha.</span>';return}
 var linhas=['Versão do site neste celular: <b>'+VERSAO+'</b>'];
 jsonp({acao:'uids',lista:'teste'},20000).then(function(r){
- if(r&&r.ok&&r.feitos){linhas.push('<span class="ok">✅ Google: código novo, funcionando.</span>');pronto(true)}
+ if(r&&r.ok&&r.feitos){
+  jsonp({acao:'set',payload:'teste'},20000).then(function(x){
+   if(x&&x.erro==='pedido inválido'){linhas.push('<span class="ruim">❌ Google com o código da PENÚLTIMA versão. Cole o Code.gs mais recente do GitHub e publique uma "Nova versão".</span>');pronto(false)}
+   else{linhas.push('<span class="ok">✅ Google: código mais recente, funcionando.</span>');pronto(true)}
+  },function(){linhas.push('<span class="ok">✅ Google: código novo, funcionando.</span>');pronto(true)});
+ }
  else{linhas.push('<span class="ruim">❌ Google respondeu, mas com o código ANTIGO. Falta colar o código novo e publicar uma "Nova versão" no Apps Script.</span>');pronto(false)}
 },function(e){
  fetch(API+'?acao=ler&mes='+MES+'&colecao=pareceres').then(function(r){return r.json()}).then(function(){

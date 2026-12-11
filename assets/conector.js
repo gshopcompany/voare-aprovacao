@@ -102,7 +102,8 @@
   /* Envio pelo mesmo caminho das leituras (<script>), que funciona mesmo quando o navegador barra envios. */
   function enviarPorLeitura(p) {
     return jsonp({ acao: 'set', payload: JSON.stringify(p) }, 40000).then(function (r) {
-      return r && typeof r === 'object' && ('ok' in r) && (r.ok || !r.temporario) ? r : null;
+      // 'pedido inválido' = código do Google desatualizado: não descarta, tenta pelos outros caminhos
+      return r && typeof r === 'object' && ('ok' in r) && (r.ok || (!r.temporario && r.erro !== 'pedido inválido')) ? r : null;
     }, function () { return null; });
   }
   async function tentar(p) {
