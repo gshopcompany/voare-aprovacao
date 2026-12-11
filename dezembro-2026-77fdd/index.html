@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1C1613">
+<title>VOARE · Aprovação da grade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/tema.css">
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<!-- Esta página é igual para todo mês: só muda o data-mes abaixo. -->
+<body data-mes="2026-12">
+<header class="capa">
+  <div class="wrap">
+    <div class="marca" id="marca"></div>
+    <h1 id="titulo">Carregando a grade…</h1>
+    <p class="prazo" id="prazo" hidden></p>
+    <p class="intro">Bora revisar o mês? É rapidinho: aprove ou peça ajuste em cada pauta. Essa é a etapa antes do design, então aqui você aprova a ideia, o roteiro e a legenda.</p>
+    <div class="quem" id="quem">
+      <span class="lb" id="quemLb">Quem está respondendo?</span>
+      <div class="chips" id="chips" role="group" aria-labelledby="quemLb"></div>
+      <div class="outro" id="outro"><label class="sr" for="outroNome">Seu nome</label><input id="outroNome" maxlength="60" placeholder="Digite seu nome" autocomplete="off"></div>
+      <p class="ok" id="quemOk" hidden></p>
+    </div>
+  </div>
+</header>
+
+<div class="barra">
+  <div class="wrap">
+    <div class="prog-txt"><span id="progTxt">0 de 0 itens revisados</span><span id="progPct"></span></div>
+    <div class="prog" role="progressbar" aria-labelledby="progTxt" id="progBar"><i id="progFill"></i></div>
+    <div class="filtros" id="filtros" aria-label="Filtros"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+  <main id="lista"></main>
+  <p class="vazio" id="vazio">Nenhum item nesse filtro.</p>
+
+  <section class="fim" id="fim" aria-live="polite">
+    <h2>Prontinho, mês revisado!</h2>
+    <p>Você passou por todos os itens. A <span class="resp-nome"></span> já recebeu tudo e segue daqui. Se mudar de ideia em algum, é só tocar em “Mudar minha resposta”.</p>
+  </section>
+
+  <section class="geral" id="geral">
+    <h2>Algum comentário geral sobre o mês?</h2>
+    <p>Opcional. Vale qualquer coisa que não seja de um post específico.</p>
+    <label class="sr" for="geralTxt">Comentário geral</label>
+    <textarea id="geralTxt" maxlength="2000" placeholder="Escreve aqui…"></textarea>
+    <div class="acoes"><button class="btn pri" id="geralBtn" type="button">Enviar comentário</button></div>
+    <p class="okmsg" id="geralOk">Comentário enviado. Valeu!</p>
+  </section>
+</div>
+<footer>Grade preparada pela <span class="resp-nome"></span> · as respostas vão direto pra ela.</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/config.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow"><title>Aprovação de grade</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#1C1613;color:#F3EADD;font:16px system-ui,sans-serif}</style></head>
+<body><p id="m">Abrindo a grade mais recente…</p>
+<script>
+// Abre sempre o mês mais recente listado em dados/meses.json
+fetch('dados/meses.json',{cache:'no-cache'}).then(r=>r.json()).then(l=>{
+  l.sort((a,b)=>a.mes<b.mes?1:-1);location.replace(l[0].slug+'/'+location.search);
+}).catch(()=>{document.getElementById('m').textContent='Não consegui abrir. Use o link que a Débora enviou.'});
+</script></body></html>
