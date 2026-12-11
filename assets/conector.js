@@ -50,6 +50,27 @@
     return comTempo(fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) })
       .then(function (r) { return r.json(); }), 60000);
   }
+  function espera(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+  function norm(x) { return String(x == null ? '' : x).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, 2000); }
+  /* Confere na planilha se a resposta já está lá */
+  function confere(p) {
+    return ler(p.colecao).then(function (r) {
+      var d = r && r.ok && (r.docs || {})[p.id];
+      if (!d) return false;
+      if (p.colecao === 'pareceres') return (d.status || '') === (p.dados.status || '') && norm(d.comentario) === norm(p.dados.comentario);
+      return norm(d.texto) === norm(p.dados.texto);
+    }).catch(function () { return false; });
+  }
+  /* Envio com plano B: se o envio normal falhar (internet lenta, navegador bloqueando a resposta),
+     manda de novo pelo modo simples e confere na planilha. A planilha ignora envios repetidos. */
+  async function tentar(p) {
+    try { return await post(p); } catch (e) {
+      try { await comTempo(fetch(API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) }), 60000); } catch (e2) { throw e; }
+      var esperas = [2500, 5000, 9000];
+      for (var i = 0; i < esperas.length; i++) { await espera(esperas[i]); if (await confere(p)) return { ok: true }; }
+      throw e;
+    }
+  }
   function agendar() { clearTimeout(retry); retry = setTimeout(drenar, 20000); }
   function drenar() {
     if (drenando) return drenando;
@@ -57,7 +78,7 @@
       var enviouAlgo = false;
       while (fila.length) {
         var p = fila[0], r;
-        try { r = await post(p); } catch (e) { aviso(); agendar(); break; }
+        try { r = await tentar(p); } catch (e) { aviso(); agendar(); break; }
         if (r && r.temporario) { aviso(); agendar(); break; }
         fila.shift(); lsSet(KQ, fila);
         if (r && r.ok) { enviouAlgo = true; if (p.atrasado) msg(p, 'Salvo. A Débora já recebeu.'); }
@@ -74,10 +95,30 @@
     return comTempo(fetch(API + '?acao=ler&mes=' + encodeURIComponent(MES) + '&colecao=' + encodeURIComponent(colecao))
       .then(function (r) { return r.json(); }), 20000);
   }
+  /* Respostas que o HTML guardou no aparelho (quando não salvou online) e que a planilha ainda não tem:
+     são reenviadas sozinhas na primeira leitura. */
+  var LOCAL = { pareceres: 'voare-A', respostas2: 'voare-R' }, recuperado = {};
+  function recuperar(colecao, docs) {
+    if (recuperado[colecao] || !LOCAL[colecao]) return;
+    recuperado[colecao] = true;
+    var loc = lsGet(LOCAL[colecao], {}) || {}, n = 0;
+    Object.keys(loc).forEach(function (id) {
+      var a = loc[id], d = docs[id];
+      if (!a || typeof a !== 'object') return;
+      var vazio = colecao === 'pareceres' ? !a.status && !norm(a.comentario) : !norm(a.texto);
+      if (vazio && !d) return;
+      var igual = d && (colecao === 'pareceres' ? (d.status || '') === (a.status || '') && norm(d.comentario) === norm(a.comentario) : norm(d.texto) === norm(a.texto));
+      if (igual || (d && +d.em > +a.em)) return;
+      if (fila.some(function (x) { return x.colecao === colecao && x.id === id; })) return;
+      fila.push({ acao: 'set', uid: uid(), mes: MES, colecao: colecao, id: id, dados: a, atrasado: true }); n++;
+    });
+    if (n) { lsSet(KQ, fila); setTimeout(drenar, 300); }
+  }
   function entregar(s) {
     return ler(s.colecao).then(function (r) {
       if (!r || !r.ok) throw new Error((r && r.erro) || 'falha');
       var docs = r.docs || {};
+      recuperar(s.colecao, docs);
       // respostas ainda na fila deste aparelho têm prioridade sobre a planilha
       fila.forEach(function (p) { if (p.colecao === s.colecao) docs[p.id] = p.dados; });
       s.cb({ docs: Object.keys(docs).map(function (id) { return { id: id, data: function () { return docs[id]; } }; }) });
@@ -101,7 +142,7 @@
             var pend = fila.filter(function (x) { return x.uid === p.uid; })[0];
             if (pend) {
               pend.atrasado = true; lsSet(KQ, fila);
-              msg(p, 'A conexão está lenta. Sua resposta ficou guardada neste aparelho e vai ser enviada sozinha. Pode continuar.', true);
+              msg(p, 'Sua resposta ficou guardada neste aparelho e está sendo enviada. Pode continuar; não precisa salvar de novo.', true);
               throw new Error('sem conexão');
             }
           });
