@@ -2,64 +2,621 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1C1613">
-<title>VOARE · Aprovação da grade</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/tema.css">
-<link rel="stylesheet" href="../assets/app.css">
+<title>VOARE · Dezembro 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: proposta de agência para a dona do estúdio aprovar; próxima, específica, sem enfeite.
+   IDEA: o caderno de treino da VOARE: cada pauta é uma ficha de aula que a cliente marca e devolve.
+   PICTURE: o funil e o calendário do mês, com as 9 pautas nas etapas, que filtra as fichas ao toque.
+   COLOUR and TYPE: marrom-quase-preto, creme, laranja e terracota da VOARE; Instrument Serif + Inter.
+   LAYOUT: menu fixo, capa tipográfica, estratégia, pautas em fichas com abas, parecer sempre à mão. */
+:root{color-scheme:light dark;--bg:light-dark(#F5EDE0,#16110E);--surf:light-dark(#FBF6EE,#221B17);--surf2:light-dark(#EFE3D2,#2A221D);--ink:light-dark(#1C1613,#F3EADD);--ink2:light-dark(#4D4038,#CDBBA6);--mute:light-dark(#7A6857,#9C8A76);--line:light-dark(#E2D4C1,#3A2F28);--acc:#E2A04A;--terra:light-dark(#A9472B,#E58A66);--ok:light-dark(#2F6B43,#6CC28A);--dark:#1C1613}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Instrument Serif',Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(34px,4.6vw,52px)}h3{font-size:clamp(24px,2.6vw,30px)}
+p{margin:0 0 12px}.lead{font-size:17px;color:var(--ink2);max-width:68ch}.note{font-size:13px;color:var(--mute)}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-size:13px;font-weight:600;color:var(--terra);margin-bottom:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}
+.scroll{overflow-x:auto}html{scroll-padding-top:128px;scroll-behavior:smooth}
+button,select,textarea,input{font:inherit}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.btn{border:0;border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.acc{background:var(--acc);color:#1C1613}.btn.line{background:transparent;color:var(--ink);border:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600;color:var(--mute);white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
-<!-- Esta página é igual para todo mês: só muda o data-mes abaixo. -->
-<body data-mes="2026-12">
-<header class="capa">
-  <div class="wrap">
-    <div class="marca" id="marca"></div>
-    <h1 id="titulo">Carregando a grade…</h1>
-    <p class="prazo" id="prazo" hidden></p>
-    <p class="intro">Bora revisar o mês? É rapidinho: aprove ou peça ajuste em cada pauta. Essa é a etapa antes do design, então aqui você aprova a ideia, o roteiro e a legenda.</p>
-    <div class="quem" id="quem">
-      <span class="lb" id="quemLb">Quem está respondendo?</span>
-      <div class="chips" id="chips" role="group" aria-labelledby="quemLb"></div>
-      <div class="outro" id="outro"><label class="sr" for="outroNome">Seu nome</label><input id="outroNome" maxlength="60" placeholder="Digite seu nome" autocomplete="off"></div>
-      <p class="ok" id="quemOk" hidden></p>
-    </div>
-  </div>
+<body>
+<style>
+.top{position:sticky;top:0;z-index:20;background:#1C1613;color:#F3EADD;box-shadow:0 1px 0 #2E2520}
+.top .r1{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(5vw,16px)}
+.brand{font-family:'Instrument Serif',serif;font-size:26px;letter-spacing:.06em;color:#F3EADD;text-decoration:none}.brand small{font-family:Inter;font-size:10px;letter-spacing:.24em;color:var(--acc);margin-left:6px}
+.prog{display:flex;align-items:center;gap:12px;font-size:13px;color:#CDBBA6}.ring{width:40px;height:40px;flex:none}
+.nav{display:flex;gap:6px;overflow-x:auto;padding:0 max(5vw,16px) 10px;scrollbar-width:none}.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;color:#E6D7C4;text-decoration:none;font-size:14px;padding:8px 14px;border-radius:999px;border:1px solid #3A2F28;min-height:40px;display:flex;align-items:center;gap:6px;transition:background .2s,color .2s}
+.nav a small{font-size:11px;opacity:.7}
+.nav a.on,.nav a:hover{background:#E2A04A;color:#1C1613;border-color:#E2A04A}
+@media(max-width:560px){.prog .ptx{display:none}}
+</style>
+<header class="top">
+<div class="r1"><a class="brand" href="#inicio">VOARE<small>ACROFIT</small></a>
+<div class="prog"><svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="none" stroke="#3A2F28" stroke-width="4"/><circle id="ringFg" cx="20" cy="20" r="16" fill="none" stroke="#E2A04A" stroke-width="4" stroke-linecap="round" stroke-dasharray="100.5" stroke-dashoffset="100.5" transform="rotate(-90 20 20)" style="transition:stroke-dashoffset .4s"/></svg><span class="ptx" id="progTxt"></span><a class="btn acc" href="#parecer">Parecer</a></div></div>
+<nav class="nav" id="nav" aria-label="Seções">
+<a href="#inicio">Início</a><a href="#estrategia"><small>01</small>Estratégia</a><a href="#calendario"><small>02</small>Calendário</a><a href="#feed"><small>03</small>Feed</a><a href="#stories"><small>04</small>Stories</a><a href="#rio"><small>05</small>Confraternização</a><a href="#operacao"><small>06</small>Execução</a><a href="#metas"><small>07</small>Resultados</a><a href="#parecer"><small>08</small>Parecer</a>
+</nav>
 </header>
 
-<div class="barra">
-  <div class="wrap">
-    <div class="prog-txt"><span id="progTxt">0 de 0 itens revisados</span><span id="progPct"></span></div>
-    <div class="prog" role="progressbar" aria-labelledby="progTxt" id="progBar"><i id="progFill"></i></div>
-    <div class="filtros" id="filtros" aria-label="Filtros"></div>
-  </div>
+<style>
+.cover{background:#1C1613;color:#F3EADD;position:relative;overflow:hidden;padding-top:clamp(56px,9vw,120px);padding-bottom:clamp(48px,7vw,96px)}
+.cover .mast{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;font-weight:700;letter-spacing:.2em;color:#B9A790;border-bottom:1px solid #3A2F28;padding-bottom:16px;margin-bottom:40px}
+.cover .k{font-size:13px;letter-spacing:.2em;color:var(--acc);font-weight:600}
+.cover h1{font-size:clamp(64px,13vw,190px);line-height:.86;margin:18px 0 0;letter-spacing:-.01em}
+.cover h1 i{color:var(--acc);display:block;font-size:.62em;line-height:1}
+.cover .hero{font-family:'Instrument Serif',serif;font-size:clamp(26px,3.2vw,40px);line-height:1.15;max-width:24ch;margin:28px 0 6px}
+.cover .rule{height:1px;background:#3A2F28;margin:36px 0 28px}
+.cover .meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
+.cover .meta b{display:block;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(38px,4.4vw,58px);color:var(--acc);line-height:1}
+.cover .meta span{font-size:13px;color:#B9A790}
+.cover .grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px;align-items:start;margin-top:40px}
+.cover .obj{font-size:16px;color:#CDBBA6;max-width:52ch}
+.steps{display:grid;gap:10px}
+.steps div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;border-top:1px solid #3A2F28;padding-top:12px;font-size:15px;color:#E6D7C4}
+.steps b{font-family:'Instrument Serif',serif;font-weight:400;font-size:34px;color:var(--acc);line-height:1}
+.who{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:#E6D7C4}
+.who select{background:#2A221D;color:#F3EADD;border:1px solid #4A3D34;border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px}
+.cover .wm{position:absolute;right:-2vw;top:60px;font-family:'Instrument Serif',serif;font-size:clamp(140px,26vw,380px);color:#241D19;line-height:1;pointer-events:none;user-select:none;font-style:italic}
+.cover .wrap{position:relative}
+@media(max-width:800px){.cover .meta{grid-template-columns:repeat(2,minmax(0,1fr))}.cover .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band cover" id="inicio"><div class="wm" aria-hidden="true">12</div><div class="wrap">
+<div class="mast"><span>VOARE / ACROFIT</span><span>GSHOP COMPANY · EDIÇÃO 02</span></div>
+<div class="k">DIREÇÃO EDITORIAL · 12 / 2026</div>
+<h1>Dezembro<i>em movimento.</i></h1>
+<p class="hero">Em 2027, eu vou me desafiar de um jeito diferente.</p>
+<p class="note" style="color:#B9A790">Petrolina, PE · 10 a 31 de dezembro · Planejamento para aprovação · Prazo: sexta-feira, 11/12</p>
+<div class="rule"></div>
+<div class="meta"><div><b>09</b><span>pautas de feed: 4 reels, 4 carrosséis e 1 estático</span></div><div><b>22</b><span>dias de Stories, de 10 a 31/12</span></div><div><b>01</b><span>campanha especial: a VOARE vai pro rio</span></div><div><b>04/01</b><span>retorno previsto das aulas</span></div></div>
+<div class="grid">
+<p class="obj">Mais esporte. Mais comunidade. Mais intenção comercial. Dezembro fala com a mulher que já treina musculação, pilates ou dança e quer um desafio diferente em 2027, e com quem já é aluna e vai continuar em janeiro.</p>
+<div><div class="steps"><div><b>1</b><span>Leia a estratégia e abra cada pauta: roteiro, legenda e SEO estão em abas.</span></div><div><b>2</b><span>Em cada pauta, toque em Aprovar, Pedir ajuste ou Trocar pauta e escreva o que muda.</span></div><div><b>3</b><span>Confira o resumo no Parecer. Tudo chega direto para a Débora.</span></div></div>
+<div class="who"><label for="who">Quem está respondendo?</label><select id="who"><option value="">Escolha seu nome</option><option>Marise</option><option>Jon</option><option>Rodrigo</option></select><span id="dbState" class="note" style="color:#B9A790"></span></div></div>
+</div></div></section>
+
+<style>
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#1C1613;color:#F3EADD;border-radius:18px;padding:20px;gap:16px;margin:22px 0}
+.strip b{display:block;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(32px,4vw,48px);color:var(--acc);line-height:1}.strip span{font-size:13px;color:#CDBBA6}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:20px}.card h3{font-size:24px}.card p{font-size:15px;color:var(--ink2)}.card p:last-child{margin:0}
+.funnel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0 10px}
+.stg{all:unset;box-sizing:border-box;cursor:pointer;position:relative;padding:22px 20px 22px 30px;min-height:190px;display:flex;flex-direction:column;gap:6px;color:#1C1613;clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%,22px 50%);transition:transform .2s}
+.stg:first-child{clip-path:polygon(0 0,calc(100% - 22px) 0,100% 50%,calc(100% - 22px) 100%,0 100%);padding-left:20px}
+.stg:hover{transform:translateY(-3px)}.stg[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:-3px}
+.stg .n{font-size:12px;font-weight:700;letter-spacing:.08em}.stg .h{font-family:'Instrument Serif',serif;font-size:30px;line-height:1}.stg .x{font-size:13px;line-height:1.4}.stg .c{margin-top:auto;font-size:13px;font-weight:700}
+.s-descoberta{background:#E2A04A}.s-consideracao{background:#E9BE84}.s-decisao{background:#A9472B;color:#FBF6EE}.s-relacionamento{background:#4D4038;color:#F3EADD}
+.fmt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.fmt article{background:var(--surf);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:16px;padding:18px}
+.fmt .lb{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--terra)}.fmt h3{font-size:24px;margin:6px 0}.fmt p{font-size:14px;color:var(--ink2);margin:0}
+.callout{background:#1C1613;color:#E6D7C4;border-left:4px solid var(--acc);border-radius:0 16px 16px 0;padding:18px 22px;margin-top:22px}
+.callout b{display:block;font-size:11px;letter-spacing:.1em;color:var(--acc);margin-bottom:6px}.callout p{margin:0;font-size:15px}
+.phases{display:grid;grid-template-columns:6fr 7fr 9fr;margin-top:22px;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.phases div{padding:16px 18px;background:var(--surf)}.phases div+div{border-left:1px solid var(--line)}
+.phases b{display:block;font-size:12px;color:var(--terra);letter-spacing:.06em}.phases h3{font-size:24px;margin:4px 0}.phases p{font-size:14px;color:var(--ink2);margin:0}
+@media(max-width:980px){.fmt{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.funnel{grid-template-columns:minmax(0,1fr);gap:6px}.stg,.stg:first-child{clip-path:none;border-radius:14px;min-height:0;padding-left:20px}.phases,.g2{grid-template-columns:minmax(0,1fr)}.phases div+div{border-left:0;border-top:1px solid var(--line)}.strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.fmt{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="estrategia"><div class="wrap">
+<div class="eyebrow">01 / DIREÇÃO</div>
+<h2>Mais esporte. Mais comunidade. Mais intenção comercial.</h2>
+<div class="strip"><div><b>2.788</b><span>alcance · −48,6%</span></div><div><b>85</b><span>cliques na bio · +57%</span></div><div><b>96</b><span>novos seguidores · +28%</span></div><div><b>9,8 mil</b><span>views de Stories</span></div></div>
+<div class="g3">
+<div class="card"><h3>Novembro em números</h3><p>2.788 contas alcançadas (−48,6%), 23,2 mil visualizações (−19,7%), 96 novos seguidores (+28%) e 85 cliques na bio (+57%). 51 Stories, 9,8 mil visualizações e 354 interações. Janela: 06/11–05/12.</p></div>
+<div class="card"><h3>O ajuste de retenção</h3><p>Reels de 38s tiveram média de 7–8s assistidos. Cerca de metade sai nos primeiros 2s. Testar 12–20s, com gancho verbal, visual e sonoro desde o início. Explorar representou 3% conforme o relatório.</p></div>
+<div class="card"><h3>Demanda real</h3><p>Marise reportou 11 agendamentos, 9 presenças, 4 matrículas (2 Pole Dance e 2 Tecido); Jon informou “sem resultados”. Conciliar registros e período. Ambos priorizam novas matrículas e mulheres que já fazem atividades físicas.</p></div>
+</div>
+<div class="g2" style="margin-top:14px">
+<div class="card"><h3>Marise · acolhimento com objetividade</h3><p>Nos exemplos escritos: “Oi, oi!”, “vai no seu ritmo”, “me conta”, linguagem calorosa, emojis pontuais, instruções práticas e convite direto. Nas pautas comerciais, explicar investimento sem defensividade.</p></div>
+<div class="card"><h3>Jon · esporte e técnica</h3><p>No briefing: interesse em modalidades esportivas, competições e exercício fora do convencional; fala proposta mais objetiva, centrada em preparação física, controle e contexto técnico. Não enviou roteiros próprios; é uma aproximação para aprovar.</p></div>
 </div>
 
-<div class="wrap">
-  <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
-  <main id="lista"></main>
-  <p class="vazio" id="vazio">Nenhum item nesse filtro.</p>
+<h3 style="margin-top:44px">O caminho até a matrícula</h3>
+<p class="lead">As 9 pautas estão distribuídas em quatro etapas. Toque numa etapa para ver só as pautas dela no Feed.</p>
+<div class="funnel" id="funnel"></div>
 
-  <section class="fim" id="fim" aria-live="polite">
-    <h2>Prontinho, mês revisado!</h2>
-    <p>Você passou por todos os itens. A <span class="resp-nome"></span> já recebeu tudo e segue daqui. Se mudar de ideia em algum, é só tocar em “Mudar minha resposta”.</p>
-  </section>
-
-  <section class="geral" id="geral">
-    <h2>Algum comentário geral sobre o mês?</h2>
-    <p>Opcional. Vale qualquer coisa que não seja de um post específico.</p>
-    <label class="sr" for="geralTxt">Comentário geral</label>
-    <textarea id="geralTxt" maxlength="2000" placeholder="Escreve aqui…"></textarea>
-    <div class="acoes"><button class="btn pri" id="geralBtn" type="button">Enviar comentário</button></div>
-    <p class="okmsg" id="geralOk">Comentário enviado. Valeu!</p>
-  </section>
+<div class="phases">
+<div><b>10 A 15/12</b><h3>Valor e escolha</h3><p>A taxa da experimental, o aparelho de 2027 e qual modalidade é mais fácil.</p></div>
+<div><b>16 A 22/12</b><h3>Esporte, comunidade e intenção</h3><p>Os aparelhos como esporte, o desafio da Lira e a confraternização no rio.</p></div>
+<div><b>23 A 31/12</b><h3>Pausa, retrospectiva, renovação e janeiro</h3><p>Recesso, o álbum de 2026 e o convite para o próximo desafio.</p></div>
 </div>
-<footer>Grade preparada pela <span class="resp-nome"></span> · as respostas vão direto pra ela.</footer>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<h3 style="margin-top:44px">Por que cada formato existe nesta grade</h3>
+<div class="fmt">
+<article><span class="lb">04 / REELS</span><h3>Descoberta e demonstração</h3><p>Mostrar o caráter esportivo, o controle corporal na Lira, a comunidade no rio e a chamada de janeiro. A abertura precisa apresentar o aparelho ou a situação real imediatamente. Medir retenção, envios, alcance de não seguidores e contatos quando houver CTA comercial.</p></article>
+<article><span class="lb">04 / CARROSSÉIS</span><h3>Explicação e decisão</h3><p>Responder à taxa da experimental, comparar os aparelhos, explicar o recesso e reunir provas de aprendizagem do ano. A leitura por etapas ajuda a interessada a organizar sua decisão. Medir salvamentos, visitas ao perfil e cliques quando pertinentes.</p></article>
+<article><span class="lb">01 / ESTÁTICO</span><h3>Intenção de continuidade</h3><p>Uma pergunta direta sobre o aparelho de 2027 permite que alunas atuais e antigas expressem interesse. Medir comentários e conversas de retorno, não apenas curtidas.</p></article>
+<article><span class="lb">STORIES / ROTINA</span><h3>Relacionamento e encaminhamento</h3><p>Enquetes, cenas reais e respostas da equipe tornam as dúvidas visíveis; a distribuição do feed e links para WhatsApp oferecem um próximo passo. Medir respostas, toques, conversas e conclusão de sequência.</p></article>
+</div>
+<div class="card" style="margin-top:14px"><h3>Distribuição editorial</h3><p>4 Reels, 4 carrosséis, 1 estático; 3 peças de venda direta, 2 de atração, 1 de educação e 3 de conexão. A continuidade e as renovações também entram nos Stories. A pauta de competição atende ao pedido dos dois professores. Sem post específico de Dança do Ventre neste ciclo, priorizando os três aéreos conforme estratégia anterior. Não divulgar Yoga, Forró, workshop ou condições de janeiro sem confirmação.</p><p>Janelas principais do relatório: quartas 18h–21h; quintas 12h–15h e 18h–21h. As demais datas/horários são hipóteses de teste, não previsões de desempenho.</p></div>
+<div class="callout"><b>DECISÃO DE EDIÇÃO</b><p>Esta V2 desenvolve roteiros de até 28–40s quando a história exige mais contexto. Novembro apontou baixa retenção em vídeos de 38s, portanto a gravação é modular e cada Reel tem uma alternativa enxuta de aproximadamente 18–22s. Selecionar uma versão por pauta, observando clareza e ritmo. Não publicar ambas automaticamente.</p></div>
+</div></section>
+
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:20px}
+.cal .h{font-size:12px;color:var(--mute);text-align:center;font-weight:600}
+.cal .d{all:unset;box-sizing:border-box;min-height:104px;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:7px 8px;font-size:12px;display:flex;flex-direction:column;gap:4px;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.cal .d:hover{transform:translateY(-2px);box-shadow:0 10px 20px -14px rgba(28,22,19,.5)}
+.cal .d.past{opacity:.35;cursor:default}.cal .d.past:hover{transform:none;box-shadow:none}.cal .d.empty{visibility:hidden}
+.cal .d .n{font-weight:700;font-size:14px}.cal .d.today{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.cal .lbl{font-size:11px;font-weight:700;letter-spacing:.04em;border-radius:6px;padding:2px 6px;align-self:flex-start}
+.cal .lbl.story{background:var(--surf2);color:var(--ink2)}
+.cal .pt{display:block;border-radius:8px;padding:5px 7px;line-height:1.25;font-weight:600}
+.pt.descoberta{background:#E2A04A;color:#1C1613}.pt.consideracao{background:#E9BE84;color:#1C1613}.pt.decisao{background:#A9472B;color:#FBF6EE}.pt.relacionamento{background:#4D4038;color:#F3EADD}.pt.ev{background:#1C1613;color:#F3EADD}
+.cal .st{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:middle;border:1.5px solid currentColor}
+.evlink{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;margin-top:12px;background:#1C1613;color:#F3EADD;border-radius:14px;padding:14px 18px;font-weight:600}
+.evlink span{color:var(--acc)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:12px}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media(max-width:720px){.cal{grid-template-columns:minmax(0,1fr)}.cal .h,.cal .d.past,.cal .d.empty{display:none}.cal .d{min-height:0;flex-direction:row;flex-wrap:wrap;align-items:center}.cal .d .n{width:28px}}
+</style>
+<section class="band" id="calendario" style="padding-top:0"><div class="wrap">
+<div class="eyebrow">02 / CALENDÁRIO</div>
+<h2>Dezembro 2026, dia a dia</h2>
+<p class="lead">Cada dia de 10 a 31 tem Stories. Os dias com Feed mostram a pauta na cor da etapa, e o círculo fica preenchido quando ela já tem parecer. Selecione um dia para abrir a pauta ou os Stories.</p>
+<div class="cal" id="cal"></div>
+<button class="evlink" data-go="p06">06 / Reel da confraternização · D+1 ou D+2 · data em aberto <span>Abrir pauta →</span></button>
+<div class="legend"><span><i style="background:#E2A04A"></i>Descoberta</span><span><i style="background:#E9BE84"></i>Consideração</span><span><i style="background:#A9472B"></i>Decisão</span><span><i style="background:#4D4038"></i>Relacionamento</span><span><i style="background:#EFE3D2;border:1px solid #CDBBA6"></i>Só Stories</span></div>
+</div></section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:18px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips .lb{font-size:12px;color:var(--mute);font-weight:600;align-self:center;margin-right:2px}
+.chips button{border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:999px;padding:7px 13px;min-height:40px;cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.search{border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:999px;padding:8px 14px;min-height:40px;font-size:16px;min-width:200px}
+.count{font-size:13px;color:var(--mute)}
+.pauta{background:var(--surf);border:1px solid var(--line);border-radius:20px;margin-bottom:14px;overflow:hidden;transition:box-shadow .2s}
+.pauta[open]{box-shadow:0 18px 40px -24px rgba(28,22,19,.45)}
+.pauta>summary{list-style:none;cursor:pointer;padding:18px 20px;display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:16px;align-items:center}
+.pauta>summary::-webkit-details-marker{display:none}
+.pauta .dt{font-family:'Instrument Serif',serif;font-size:38px;line-height:.9}.pauta .dt small{display:block;font-family:Inter;font-size:12px;color:var(--mute);margin-top:4px;line-height:1.3}
+.pauta .no{font-size:12px;font-weight:700;color:var(--terra);letter-spacing:.08em}
+.pauta .tt{font-family:'Instrument Serif',serif;font-size:clamp(22px,2.4vw,28px);line-height:1.1}
+.pauta .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tg{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;background:var(--surf2);color:var(--ink2)}
+.tg.descoberta{background:#E2A04A;color:#1C1613}.tg.consideracao{background:#E9BE84;color:#1C1613}.tg.decisao{background:#A9472B;color:#FBF6EE}.tg.relacionamento{background:#4D4038;color:#F3EADD}
+.badge{font-size:12px;font-weight:700;border-radius:999px;padding:5px 11px;white-space:nowrap;border:1px solid var(--line);color:var(--mute)}
+.badge.aprovada{background:#2F6B43;color:#EAF7EE;border-color:#2F6B43}.badge.ajuste{background:#E2A04A;color:#1C1613;border-color:#E2A04A}.badge.trocar{background:#A9472B;color:#FBF6EE;border-color:#A9472B}
+.role-strip{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);background:#1C1613;color:#E6D7C4}
+.role-strip div{padding:18px 20px;font-size:15px}.role-strip div+div{border-left:1px solid #3A2F28;color:#CDBBA6;font-size:14px}
+.role-strip b{display:block;color:var(--acc);font-size:12px;letter-spacing:.08em;margin-bottom:4px}
+.role-strip p{margin:0 0 8px}.role-strip p:last-child{margin:0}
+.tabs{display:flex;gap:4px;padding:14px 20px 0;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{all:unset;cursor:pointer;padding:10px 14px;font-size:14px;font-weight:600;color:var(--mute);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}.tabs button:focus-visible{outline:2px solid var(--acc)}
+.panel{padding:18px 20px 22px}.panel[hidden]{display:none}
+.frame{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:start}
+.frame:last-of-type{border-bottom:0}
+.frame .s{background:#1C1613;color:var(--acc);font-weight:700;font-size:12px;text-align:center;border-radius:8px;padding:6px 0}
+.frame .tm{display:inline-block;font-family:'Instrument Serif',serif;font-size:20px;color:var(--terra);margin-right:6px}
+.frame.test{background:light-dark(#F6EAD3,#33291A);border-radius:12px;padding:14px;border:0;margin-top:8px}
+.dir{margin-top:16px;background:var(--bg);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--ink2)}.dir b{display:block;font-size:11px;letter-spacing:.08em;color:var(--terra);margin-bottom:4px}
+.leg{white-space:pre-wrap;background:var(--bg);border-left:3px solid var(--acc);border-radius:0 14px 14px 0;padding:18px 20px;font-size:15px}
+.copy{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;min-height:40px;margin-top:12px}
+.kv{display:grid;grid-template-columns:150px minmax(0,1fr);gap:10px 16px;font-size:14px}.kv b{color:var(--mute);font-weight:600}
+@media(max-width:820px){.role-strip{grid-template-columns:minmax(0,1fr)}.role-strip div+div{border-left:0;border-top:1px solid #3A2F28}}
+@media(max-width:600px){.pauta>summary{grid-template-columns:70px minmax(0,1fr)}.pauta>summary .badge{grid-column:2;justify-self:start}.kv{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="feed" style="padding-top:0"><div class="wrap">
+<div class="eyebrow">03 / FEED</div>
+<h2>9 pautas prontas para produzir</h2>
+<p class="lead">Abra cada pauta para consultar a intenção estratégica, roteiro desenvolvido, legenda com SEO local, direção visual e CTA. A pauta 01 passa para 11/12 se ainda não foi publicada, porque a revisão foi solicitada na noite de 10/12. Descontar entregas já realizadas no ciclo, inclusive o Reel de 05/12 se contabilizado em dezembro. A confraternização ocupa uma vaga das nove.</p>
+<div class="bar"><div class="chips" id="fEtapa"></div><div class="chips" id="fFmt"></div></div>
+<div class="bar" style="margin-top:0"><div class="chips" id="fObj"></div><input class="search" id="fq" type="search" placeholder="Buscar: Lira, janeiro…" aria-label="Buscar nas pautas"><button class="btn line" id="openAll">Abrir todas</button><button class="btn line" id="closeAll">Recolher</button><span class="count" id="fCount"></span></div>
+<div id="lista"></div>
+</div></section>
+
+<style>
+.appr{border-top:1px dashed var(--line);margin-top:18px;padding-top:4px}
+.appr .q{font-weight:600;margin:12px 0 8px}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choices button{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:10px 18px;min-height:44px;cursor:pointer;font-weight:600}
+.choices button[aria-pressed=true][data-v=aprovada]{background:#2F6B43;color:#EAF7EE;border-color:#2F6B43}
+.choices button[aria-pressed=true][data-v=ajuste]{background:#E2A04A;color:#1C1613;border-color:#E2A04A}
+.choices button[aria-pressed=true][data-v=trocar]{background:#A9472B;color:#FBF6EE;border-color:#A9472B}
+.appr textarea,.resp textarea{width:100%;min-height:90px;margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);font-size:16px;resize:vertical}
+.appr .row,.resp .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.saved{font-size:13px;color:var(--ok)}
+.panel .appr{border:0;margin:0;padding:0}.panel .appr .q{margin-top:0}
+</style>
+
+<style>
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.day{background:var(--surf);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;scroll-margin-top:140px}
+.day.hl{box-shadow:0 0 0 3px var(--acc)}
+.day .hd{padding:14px 16px;background:#1C1613;color:#F3EADD}
+.day .hd .top2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.day .hd b{font-family:'Instrument Serif',serif;font-weight:400;font-size:30px;line-height:1}.day .hd span{font-size:12px;color:#CDBBA6}
+.day .hd h3{font-size:22px;margin:6px 0 0;color:#F3EADD}
+.day .fn{padding:12px 16px;font-size:13px;color:var(--ink2);background:light-dark(#F6EAD3,#33291A);border-left:3px solid var(--acc)}
+.day .fn i{display:block;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--terra)}
+.sf{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;padding:12px 16px;border-top:1px solid var(--line);font-size:14px}
+.sf .k{background:#1C1613;color:var(--acc);font-weight:700;font-size:11px;text-align:center;border-radius:6px;padding:4px 0;height:fit-content}
+.sf b{display:block;font-size:12px;color:var(--mute)}
+.sf .tag{display:inline-block;margin-top:6px;background:var(--surf2);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:600}
+.day .ft{margin-top:auto;padding:10px 16px 14px}
+.day .ft .copy{margin-top:0}
+</style>
+<section class="band" id="stories" style="padding-top:0"><div class="wrap">
+<div class="eyebrow">04 / ROTINA DIÁRIA</div>
+<h2>Stories de 10 a 31 de dezembro</h2>
+<p class="lead">68 telas planejadas em 22 sequências de 10 a 31/12, incluindo o dia 10 como banco caso já encerrado. Cadência de 2–4 telas, com ritmo reduzido no recesso. As sequências de venda aplicam pergunta, reflexão, perspectiva, prova real e ação. A Gshop produz até oito Stories no pacote; os demais são roteiros para execução orgânica da VOARE. A cobertura especial substitui o dia correspondente.</p>
+<div class="bar"><div class="chips" id="wk"></div><span class="count" id="stCount"></span></div>
+<div class="days" id="days"></div>
+<div class="appr" data-id="stories"></div>
+</div></section>
+
+<style>
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px;position:relative}
+.tl::before{content:'';position:absolute;left:0;right:0;top:22px;height:2px;background:var(--acc)}
+.tl .step{position:relative;padding-top:44px}
+.tl .dot{position:absolute;top:10px;left:0;width:26px;height:26px;border-radius:50%;background:#1C1613;border:3px solid var(--acc)}
+.tl .step.main .dot{background:var(--acc)}
+.tl .step .card{height:100%}
+.tl .step b{display:block;font-size:12px;letter-spacing:.08em;color:var(--terra)}
+.tl ol{margin:0;padding-left:18px;font-size:14px;color:var(--ink2)}.tl ol li{margin-bottom:6px}
+@media(max-width:900px){.tl{grid-template-columns:minmax(0,1fr)}.tl::before{left:12px;right:auto;top:0;bottom:0;width:2px;height:auto}.tl .step{padding:0 0 0 44px}.tl .dot{top:16px}}
+</style>
+<section class="band" id="rio" style="padding-top:0"><div class="wrap">
+<div class="eyebrow">05 / CAMPANHA ESPECIAL</div>
+<h2>A VOARE vai pro rio.</h2>
+<p class="lead">Confraternização no Rio São Francisco, região Petrolina/Juazeiro. 19/12 mencionado pelos dois briefings, mas tratado como provisório conforme informação mais recente de Débora. Data, horário, ponto de encontro, formato, participação e cobertura [A CONFIRMAR]. Não divulgar convite aberto sem autorização.</p>
+<div class="tl">
+<div class="step"><span class="dot"></span><div class="card"><b>D−3 · AQUECIMENTO</b><p>S1: “A gente já teve muitos encontros dentro do estúdio este ano. Dessa vez, o cenário vai mudar.” Foto autorizada de turma.</p><p>S2: “Quem da nossa turma tá animada pra confra?” Enquete: Eu! / Quero saber mais. Somente após confirmação, se divulgação pública autorizada.</p><p>S3 · Caixinha: “Se você pudesse escolher uma lembrança de treino deste ano para levar pra nossa confra, qual seria?” Objetivo: recolher memórias que podem orientar as entrevistas reais.</p></div></div>
+<div class="step"><span class="dot"></span><div class="card"><b>D−1 · EXPECTATIVA</b><p>S1: “Amanhã é dia de encontrar a turma fora do estúdio!”</p><p>S2: “Que momento de 2026 você quer lembrar com a gente?” Caixinha. Informações logísticas privadas às participantes.</p><p>S3 · Marise: “Amanhã eu quero ouvir de vocês o que ficou desse ano de treino. Vale contar uma aula, um movimento ou alguma história da turma.” Se a comunicação não for pública, enviar apenas ao grupo de participantes.</p></div></div>
+<div class="step main"><span class="dot"></span><div class="card"><b>D · COBERTURA</b><ol><li>Plano geral do rio: “Hoje o cenário da VOARE é outro.”</li><li>Chegadas: “Olha quem tá chegando!”</li><li>Grupo: “Da aula pra um encontro no rio.”</li><li>Marise/Jon: “Hoje é dia de celebrar a turma e o ano que a gente viveu.”</li><li>Som ambiente: “Um pouquinho do nosso dia por aqui.”</li><li>Pergunta real: “Qual foi seu momento favorito na VOARE em 2026?”</li><li>Foto coletiva autorizada: “Obrigada por esse encontro, turma!”</li><li>Encerramento: “Que venham mais momentos juntos em 2027.”</li></ol><p style="margin-top:8px">Direção: alternar planos de localização geral, pessoas autorizadas e pequenas falas. Captar sem interromper a convivência. Publicar após confirmação de privacidade e sem revelar logística em tempo real. Objetivo: mostrar a relação que existe entre as pessoas fora da rotina de treino.</p></div></div>
+<div class="step"><span class="dot"></span><div class="card"><b>D+1/D+2 · DISTRIBUIÇÃO</b><p>Publicar Reel especial (pauta 06) com autorização e material real. Repostar marcações autorizadas. Pedir que alunas compartilhem espontaneamente. Se o evento atrasar, mover o slot do Reel; se cancelado, substituí-lo por compilado de turma com o mesmo objetivo.</p><p>Story de distribuição: “A gente reuniu alguns momentos da nossa confra. Se você estava lá, conta qual lembrança ficou desse encontro.” Repostar o Reel e as marcações autorizadas. Não inventar depoimentos ou forçar marcações.</p></div></div>
+</div>
+<div class="g2" style="margin-top:14px">
+<div class="card"><h3>Checklist de captação no rio</h3><p>Planos de 3–5s: paisagem, chegada, abraços, detalhes, risadas, fala curta dos professores, resposta espontânea de alunas e foto coletiva. Formato vertical 9:16, captação de áudio ambiente, priorizar momentos naturais. Não criar cenas de acrobacia em ambiente externo sem condições e autorização técnicas; não pressupor passeio de barco. Confirmar autorização de imagem e evitar exposição indevida de localização de participantes em tempo real.</p><p><b>Escopo:</b> cobertura presencial é uma demanda distinta da captação regular; combinar orçamento ou substituição formal da captação antes de assumir presença. Se o cliente captar, Gshop edita o Reel dentro das 9 peças com arquivos autorizados. Stories ao vivo: equipe VOARE ou cobertura adicional contratada.</p></div>
+<div class="card"><h3>Perguntas para gravar no encontro</h3><p>Para alunas: “Qual momento do treino deste ano você gostaria de lembrar?”, “O que você mais gosta de encontrar quando chega à aula?” e “Tem algum movimento que quer aprender em 2027?”.</p><p>Para Jon: “Que momento de aprendizagem da turma chamou sua atenção neste ano?”. Para Marise: “O que você gostaria de dizer a quem treinou com a gente em 2026?”.</p><p>Escolher as respostas reais mais específicas; não roteirizar depoimentos. O módulo 06 reúne a sequência de montagem.</p><button class="btn line" data-go="p06" style="margin-top:10px">Abrir roteiro completo do Reel 06 →</button></div>
+</div>
+<div class="appr" data-id="rio"></div>
+</div></section>
+
+<section class="band" id="operacao" style="padding-top:0"><div class="wrap">
+<div class="eyebrow">06 / EXECUÇÃO</div>
+<h2>Produção sem transformar estratégia em sobrecarga</h2>
+<div class="g2">
+<div class="card"><h3>Captação regular · 120 min</h3><p>0–10: autorização e alinhamento; 10–35: Jon, cenas dos 3 aparelhos; 35–55: Lira em treino orientado; 55–75: Marise, explicação da experimental e janeiro; 75–95: fotos de aparelhos, equipe e turma; 95–110: oito Stories de banco; 110–120: revisão de áudio e arquivos. Ajustar conforme turmas reais.</p></div>
+<div class="card"><h3>8 Stories produzidos pela Gshop</h3><p>S1 taxa experimental, S2 valor da orientação, S3 comparativo de aparelhos, S4 contexto esportivo, S5 controle na Lira, S6 convite para janeiro, S7 datas da pausa (após aprovação), S8 agradecimento. Demais roteiros são execução orgânica pela VOARE, inclusive reposts e stickers.</p></div>
+<div class="card"><h3>Aprovação</h3><p>Marise e Jon desejam aprovar pautas, roteiros, textos e peças finais; Marise pede todos, Jon sugere ele e Marise e cita Rodrigo. Definir um consolidado via WhatsApp, com um responsável pelo retorno; sem presumir aprovação individual suficiente.</p></div>
+<div class="card"><h3>SEO local</h3><p>Uma intenção por post: modalidade + Petrolina, aula experimental ou matrícula. Usar termos em fala, capa e legenda quando naturais. Localização do estúdio ou região verificada; no rio, localização geral. Alt text descritivo das fotos reais. Hashtags pertinentes sem garantia de ranqueamento.</p></div>
+</div>
+<div class="card" style="margin-top:14px"><h3>Atendimento comercial · responsabilidade VOARE</h3><p><b>Resposta a comentário:</b> “Oi, oi! 😄 Vi que você quer conhecer [modalidade]. Quer saber sobre a experimental ou sobre matrícula de janeiro? Me conta qual turno funciona pra você.”</p><p><b>WhatsApp janeiro:</b> “Oi, oi! 🪽 Que bom que você quer treinar com a gente! Você quer começar, voltar ou renovar? Me diz qual modalidade e turno você prefere, que vamos consultar as condições e opções.”</p><p>Confirmação de experimental: informar valor atualizado, data, horário, endereço e orientações específicas aprovadas; confirmar presença na véspera. Após aula: perguntar como foi e oferecer continuidade conforme condições reais. Marise é referência do atendimento no recesso; confirmar janela de resposta.</p></div>
+<div class="appr" data-id="operacao"></div>
+</div></section>
+
+<section class="band" id="metas" style="padding-top:0"><div class="wrap">
+<div class="eyebrow">07 / RESULTADOS</div>
+<h2>O que medir em dezembro</h2>
+<p class="lead">Metas comerciais dos briefings: Jon, 8 matrículas; Marise, 5 agendamentos por modalidade por semana, pelo menos 2 matrículas por modalidade (período não explicitado) e retorno de alunos. Se consideradas três modalidades aéreas, 15 agendamentos por semana ativa. Capacidade e definição do período precisam ser validadas. Meta proposta de trabalho: 8 matrículas novas, com renovação e reservas para janeiro separadas; não promessa de resultado.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Indicador</th><th>Base</th><th>Referência proposta (30 dias comparáveis)</th></tr></thead><tbody>
+<tr><td>Alcance</td><td>2.788</td><td>3.500–4.500</td></tr><tr><td>Cliques na bio</td><td>85</td><td>100–120</td></tr><tr><td>Novos seguidores</td><td>96</td><td>100–120</td></tr><tr><td>Interações Stories</td><td>354</td><td>400–450</td></tr><tr><td>Retenção inicial</td><td>≈50% saem em 2s</td><td>Testar redução para ≤40% em Reels comparáveis</td></tr><tr><td>Matrículas novas</td><td>4, segundo Marise; divergência</td><td>8, meta Jon</td></tr>
+</tbody></table></div>
+<p class="note" style="margin-top:12px">Não comparar 22 dias restantes diretamente com 30 dias de novembro. Acompanhar parciais em 17, 23 e 31/12; comparar por dia e por peça ou fechar janela móvel equivalente. Reels: alcance não seguidores, retenção e envios; carrosséis: salvamentos e cliques; Stories: respostas, toques e conversas; comercial: conversas únicas, agendamentos, presença, matrículas e renovação. Atribuição somente com origem registrada.</p>
+</div></section>
+
+<style>
+.resp{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.resp .qq{font-weight:600}.resp .why{font-size:13px;color:var(--mute)}
+.resp.urg{border-left:4px solid var(--acc)}.resp .u{display:inline-block;background:var(--acc);color:#1C1613;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-right:6px}
+.resp .ans{font-size:14px;color:var(--ink2);margin-top:8px;white-space:pre-wrap}
+</style>
+
+
+<style>
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.sum div{border-radius:16px;padding:16px;background:var(--surf);border:1px solid var(--line)}.sum b{display:block;font-family:'Instrument Serif',serif;font-weight:400;font-size:48px;line-height:1}
+.sum div:nth-child(1) b{color:var(--ok)}.sum div:nth-child(2) b{color:#B07A1E}.sum div:nth-child(3) b{color:var(--terra)}
+@media(max-width:700px){.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+pre.wpp{white-space:pre-wrap;background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:16px;font:14px/1.5 Inter,sans-serif;max-height:360px;overflow:auto}
+</style>
+<section class="band" id="parecer" style="padding-top:0"><div class="wrap">
+<div class="eyebrow">08 / PARECER DA VOARE</div>
+<h2>O que foi aprovado</h2>
+<p class="lead">O resumo atualiza sozinho a cada resposta. Se preferir responder pelo WhatsApp, copie o texto abaixo e envie para a Débora.</p>
+<div class="sum" id="sum"></div>
+<div class="scroll"><table class="stack" id="sumTable"><thead><tr><th>Data</th><th>Item</th><th>Parecer</th><th>Comentário</th><th>Por</th></tr></thead><tbody></tbody></table></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px"><button class="btn acc" id="copyWpp">Copiar parecer para o WhatsApp</button><span id="copyMsg" class="saved" style="align-self:center"></span></div>
+<pre class="wpp" id="wpp"></pre>
+</div></section>
+
+<footer class="band" style="background:#1C1613;color:#CDBBA6;font-size:14px;padding-block:32px"><div class="wrap" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><span><b style="font-family:'Instrument Serif',serif;font-weight:400;font-size:22px;color:#F3EADD">VOARE</b> · Dezembro 2026 · V2 / planejamento para aprovação · Petrolina, PE</span><span>GSHOP COMPANY</span></div></footer>
 
 <script src="../assets/config.js"></script>
-<script src="../assets/app.js"></script>
+<script src="../assets/conector.js" data-mes="2026-12"></script>
+<script>
+{
+const P=[
+{id:'p01',n:'01',d:'11',dia:'Sex',hora:'12h30 (se ainda não publicado)',f:'Carrossel',etapa:'decisao',t:'Por que a aula experimental da VOARE é paga?',resp:'Marise',obj:'Vender',hhh:'Help',
+ meta:'Pilar: Valor do treino · Funil: Fundo · Público: Interessadas que questionam a taxa',seo:'aula experimental em Petrolina; treino aéreo; VOARE Acrofit',
+ funcao:'Fundo de funil · Vender · Help. Marise relatou que uma interessada desistiu quando soube da taxa. A pauta deve explicar o que existe dentro de uma experimental antes de falar do investimento. A mulher que já paga por musculação ou pilates precisa entender que está contratando uma experiência orientada, com tempo para conhecer um aparelho e decidir sobre a matrícula. Não confrontar quem questiona o preço. Medir conversas qualificadas e agendamentos com origem EXPERIMENTAL.',
+ frames:['CAPA — Por que a aula experimental da VOARE é paga?','Você vem para treinar. Na experimental, você tem contato com o aparelho, conhece a dinâmica da aula e recebe orientações para experimentar os movimentos de acordo com sua experiência.','Já treina musculação, dança ou pilates? A gente quer conhecer sua rotina também. O que você já pratica ajuda o professor a entender de onde você está partindo.','Tem dúvida entre Tecido, Lira e Pole Sport? A experimental permite conhecer uma modalidade de perto antes de escolher em qual você quer continuar.','O investimento da aula experimental é de R$ 30.','Quer saber como agendar? Conta pra gente qual aparelho você tem vontade de experimentar e em que turno consegue vir. WhatsApp no link da bio.'],
+ dir:'Fotografar o professor conversando com uma aluna e acompanhando uma tentativa. Capa tipográfica com pergunta em 2–3 linhas. Cards internos: uma ideia por card, texto em blocos curtos e fotos autorizadas. Reconfirmar valor, formato e condições da experimental. Não divulgar preço de planos de janeiro.',
+ leg:'Oi, oi! 😄 Você já se perguntou por que a aula experimental da VOARE é paga?\n\nQuando você agenda uma experimental aqui, você vem participar de uma aula. É a oportunidade de conhecer o aparelho, conversar com o professor sobre sua experiência com outras atividades e experimentar a modalidade com orientação.\n\nTem gente que chega querendo conhecer o Tecido Acrobático, mas fica curiosa com a Lira. Tem quem já pratique musculação e queira entender como é o Pole Sport. Essa primeira experiência ajuda você a decidir com mais informação antes de investir em um plano.\n\nO valor da aula experimental é R$ 30. Quer saber como funciona o agendamento aqui na VOARE Acrofit, em Petrolina? Manda EXPERIMENTAL no WhatsApp pelo link da bio e conta qual modalidade chamou sua atenção. 🪽\n\n#VoareAcrofit #AulaExperimentalPetrolina #TecidoAcrobatico #LiraAcrobatica #PoleSport',
+ cta:'WhatsApp: EXPERIMENTAL'},
+{id:'p02',n:'02',d:'12',dia:'Sáb',hora:'18h',f:'Estático',etapa:'relacionamento',t:'Qual aparelho vai continuar na sua rotina em 2027?',resp:'Marise',obj:'Conectar',hhh:'Hub',
+ meta:'Pilar: Continuidade · Funil: Meio · Público: Alunas atuais e ex-alunas',seo:'treino de lira; tecido acrobático; pole sport em Petrolina',
+ funcao:'Meio de funil · Conectar e reativar · Hub. A pergunta ajuda a identificar alunas atuais e antigas que demonstram intenção de continuar. O comentário serve como sinal voluntário de interesse; a equipe pode responder e convidar a conversar sobre renovação. Não confundir comentários com reservas. Medir respostas por modalidade e pedidos de renovação.',
+ frames:['ARTE — Qual aparelho vai continuar na sua rotina em 2027?','APOIO — Tecido Acrobático • Lira Acrobática • Pole Sport','RODAPÉ — Conta pra gente qual você quer levar para janeiro.'],
+ dir:'Arte estática tipográfica em fundo preto, nomes dos aparelhos com contraste laranja e branco. Caso use foto interna opcional, escolher grupo autorizado. Manter a pergunta dominante; legenda aprofunda a conversa.',
+ leg:'Sabe aquele movimento que você passou várias aulas tentando e, quando conseguiu, quis mostrar pra todo mundo? Ou aquele aparelho que você conheceu este ano e ainda tem tanta coisa pra aprender? 😄\n\nA gente quer saber o que você está planejando para os seus treinos em 2027. Vai continuar na mesma modalidade, experimentar um segundo aparelho ou voltar depois de um tempo sem treinar?\n\nSe você fez Tecido Acrobático, Lira ou Pole Sport com a gente aqui na VOARE, em Petrolina, conta nos comentários qual modalidade quer levar para janeiro. Pode contar também o que gostaria de aprender nela.\n\nE se quiser conversar sobre retorno ou renovação, chama a gente pelo WhatsApp. Vamos consultar as opções de acordo com sua rotina.\n\n#VoareAcrofit #TecidoAcrobatico #LiraAcrobatica #PoleSport #Petrolina',
+ cta:'Comentar modalidade'},
+{id:'p03',n:'03',d:'14',dia:'Seg',hora:'12h30',f:'Carrossel',etapa:'consideracao',t:'Qual modalidade é mais fácil: Tecido, Lira ou Pole?',resp:'Marise + Jon',obj:'Ensinar',hhh:'Help',
+ meta:'Pilar: Modalidades sem confusão · Funil: Meio · Público: Mulheres ativas que ainda não escolheram modalidade',seo:'tecido acrobático Petrolina; lira acrobática Petrolina; pole sport Petrolina',
+ funcao:'Meio de funil · Ensinar · Help. Responde literalmente duas perguntas do briefing: qual modalidade é melhor para mim e qual é mais fácil. A comparação deve orientar a escolha pelo tipo de desafio e interesse, não estabelecer um ranking. Ao explicar as diferenças, aumenta a chance de a interessada chegar ao WhatsApp com uma modalidade em mente. Medir salvamentos, compartilhamentos e conversas com aparelho definido.',
+ frames:['CAPA — Qual modalidade é mais fácil: Tecido, Lira ou Pole?','Tecido Acrobático — O tecido é flexível e acompanha o movimento. Você encontra desafios de sustentação, coordenação e organização do corpo no aparelho. A aprendizagem acontece por etapas.','Lira Acrobática — O aro é rígido. Você aprende a explorar diferentes apoios e a organizar o corpo em relação ao aro. A estabilidade e o controle fazem parte da prática.','Pole Sport — A barra vertical propõe giros, sustentações e transições. O treino combina força, técnica e coordenação, com progressões adequadas ao nível de cada pessoa.','Já pratica outra atividade? Musculação, dança ou pilates podem contribuir com habilidades que você leva para os aéreos, mas cada aparelho tem uma técnica própria. O que parece fácil no vídeo pode ser desafiador de perto.','Qual escolher? Pense no movimento que desperta sua curiosidade e no tipo de treino que você gosta. Se continuar em dúvida, converse com a equipe sobre experimentar modalidades diferentes.','Salva este guia e manda para aquela amiga que ainda está decidindo entre o tecido, o aro e a barra.'],
+ dir:'Fotos de cada aparelho em atividade real, sem ensinar execução. Jon e Marise validam descrições. Usar 7 cards, títulos curtos e subtítulos menores. Texto de apoio pode ser dividido em duas linhas por parágrafo.',
+ leg:'“Qual é a modalidade mais fácil?” Essa é uma das perguntas que chegam aqui na VOARE.\n\nA resposta depende do que você já pratica e do movimento que está aprendendo. O Tecido é um aparelho flexível, a Lira é um aro rígido e o Pole Sport utiliza uma barra vertical. Cada um exige que você organize o corpo e aprenda a usar o aparelho de uma forma diferente.\n\nSe você já faz musculação, pilates ou dança, pode reconhecer algumas habilidades durante o treino. Mas é completamente normal encontrar desafios novos, porque cada modalidade tem uma técnica própria.\n\nNa VOARE Acrofit, em Petrolina, você pode conversar com a equipe sobre as experimentais de Tecido Acrobático, Lira Acrobática e Pole Sport antes de decidir qual quer praticar.\n\nSalva esse post pra consultar depois e manda para a amiga que também está em dúvida entre os três aparelhos.\n\n#TecidoAcrobatico #LiraAcrobatica #PoleSport #AcrobaciaAerea #Petrolina',
+ cta:'Salvar e consultar opções'},
+{id:'p04',n:'04',d:'16',dia:'Qua',hora:'18h',f:'Reel',etapa:'descoberta',t:'Esses três aparelhos também são esporte.',resp:'Jon',obj:'Atrair',hhh:'Hero',
+ meta:'Pilar: Esporte e técnica · Funil: Topo · Público: Mulheres que já treinam outras atividades',seo:'pole sport; esporte aéreo; lira e tecido acrobático em Petrolina',
+ funcao:'Topo de funil · Atrair · Hero. Atende ao interesse de ambos os professores em divulgar a dimensão competitiva dos aparelhos. A meta é fazer a mulher que já treina enxergar os aéreos como prática esportiva com técnica, preparação e critérios, sem desvalorizar sua dimensão artística. A diferença para o Reel 05 é que este explica a categoria; o seguinte mostra uma situação concreta na Lira. Medir alcance de não seguidores e envios.',
+ frames:['0–3s | FALA JON: “Tecido, Lira e Pole também têm competições.” Abrir com três cortes rápidos dos aparelhos. TELA: TRÊS APARELHOS. TRÊS MODALIDADES ESPORTIVAS.','3–9s | “Quem vê a apresentação vê o movimento pronto. Antes disso, tem preparação física, repetição e técnica.” Mostrar preparação e treino real, sem simular competição.','9–17s | “Em cada aparelho, o praticante precisa aprender a controlar o corpo, sustentar posições e executar movimentos de acordo com o que está treinando.” Alternar cortes de tecido, aro e barra, com orientação.','17–24s | “Você pode praticar por lazer, pelo desafio físico ou, se tiver interesse, conhecer a parte competitiva.” Mostrar diferentes níveis em aula.','24–28s | “Qual desses três esportes você quer conhecer?” TELA: COMENTA TECIDO, LIRA OU POLE.'],
+ dir:'Jon em fala direta, intercalada com imagens de aula. Não usar material de campeonato sem autorização e verificação; não sugerir que a VOARE oferece preparação competitiva específica sem confirmar. Corte alternativo de 18–20s: usar gancho, frase de preparação, frase sobre objetivos e CTA. Som de aula no primeiro frame.',
+ leg:'O que você vê em uma apresentação de Tecido, Lira ou Pole Sport é apenas uma parte do trabalho que acontece no treino.\n\nEsses aparelhos também integram modalidades com competições. Há preparação física, estudo técnico, repetição e desenvolvimento de habilidades específicas de cada aparelho. A arte e a expressão podem fazer parte desse universo esportivo.\n\nE você não precisa ter o objetivo de competir para conhecer as modalidades. Pode treinar pelo interesse no esporte, pelo prazer de aprender os movimentos ou pela vontade de acrescentar outro desafio à sua rotina de atividade física.\n\nAqui na VOARE Acrofit, em Petrolina, queremos que você conheça o trabalho que existe por trás dos movimentos. Qual desses aparelhos despertou sua curiosidade? Comenta TECIDO, LIRA ou POLE.\n\n#PoleSport #TecidoAcrobatico #LiraAcrobatica #EsporteAereo #Petrolina',
+ cta:'Comentar aparelho'},
+{id:'p05',n:'05',d:'17',dia:'Qui',hora:'18h',f:'Reel',etapa:'descoberta',t:'Você já treina força. E quando o peso é o seu próprio corpo?',resp:'Jon',obj:'Atrair',hhh:'Hero',
+ meta:'Pilar: Esporte e técnica · Funil: Topo · Público: Praticantes de musculação, pilates ou dança',seo:'treino de força; lira acrobática em Petrolina; condicionamento para aéreos',
+ funcao:'Topo → meio · Atrair e qualificar · Hero. O briefing de ambos pede mulheres que já fazem musculação, pilates ou dança. Marise também ouviu “pensei que fosse mais fácil, mas requer muita força”. O roteiro parte de uma situação reconhecível para esse público e mostra, com Jon, por que a Lira exige habilidades específicas além da força já adquirida. O objetivo não é comparar qual esporte é superior: é criar desejo por um treino complementar. Medir retenção nos primeiros 2–3s, envios e comentários LIRA; acompanhar conversas no WhatsApp.',
+ frames:['0–3s | FALA JON: “Já treina força? Olha esse desafio na lira.” IMAGEM: aluna em movimento de sustentação autorizado pelo professor. TELA: E QUANDO O PESO É VOCÊ? Som real do treino e corte direto.','3–10s | “Quem faz musculação já está acostumado a trabalhar com resistência. Aqui, na lira, você também precisa aprender a organizar o próprio corpo em relação ao aro.” Mostrar Jon ao lado do aparelho e alternar com treino real.','10–18s | “Quando o corpo muda de posição, o desafio muda junto. Você precisa desenvolver controle, coordenação e entender como utilizar os apoios do aparelho.” Mostrar duas posições ou momentos distintos escolhidos por Jon, sem instrução de execução.','18–27s | “A força que você já tem pode ajudar, mas cada movimento tem uma técnica. Por isso, no treino, a gente trabalha a preparação e a progressão de acordo com a experiência de cada pessoa.” Mostrar uma orientação real e uma nova tentativa, sem fabricar evolução.','27–35s | “Se você já treina e quer experimentar um desafio diferente, vem conhecer a lira aqui na VOARE. Comenta LIRA que a gente conversa sobre a experimental.” TELA: LIRA ACROBÁTICA EM PETROLINA · COMENTA LIRA.','CORTE DE TESTE 18–21s | “Já treina força? Olha esse desafio na lira. Aqui, além de sustentar o corpo, você aprende a controlar a posição dele em relação ao aro. Cada movimento tem uma técnica própria. Quer experimentar? Comenta LIRA.” Preservar o argumento mesmo na versão curta.'],
+ dir:'Gravar a fala de Jon em blocos separados de 5–8s, captando o argumento completo. Enquadrar o aro e o corpo inteiro para dar contexto, detalhes de apoio apenas ilustrativos. Registrar orientação autêntica, não montar falso antes/depois. Validar a explicação técnica com Jon e autorização das alunas. Exportar versão narrativa 30–35s e versão enxuta 18–21s como alternativas da mesma entrega; publicar apenas uma por padrão. Usar legenda sincronizada e mudança visual a cada 2–4s.',
+ leg:'Você já treina musculação, pilates ou dança? Então talvez o próximo desafio que você esteja procurando esteja dentro de um aro. 😄\n\nNa Lira Acrobática, a força tem uma função muito concreta: ajudar a sustentar e movimentar o próprio corpo em relação ao aparelho. Junto dela, entram a coordenação, o controle corporal e a aprendizagem das técnicas específicas da modalidade.\n\nÉ por isso que uma pessoa que já pratica outra atividade física pode chegar com uma boa experiência de movimento e, ainda assim, encontrar desafios completamente novos na lira. Mudar de posição no aparelho exige aprender outras formas de organizar o corpo.\n\nAqui na VOARE Acrofit, o professor Jon acompanha o treino e orienta a aprendizagem de acordo com a experiência de cada praticante. Você pode conhecer a Lira sem abandonar a atividade que já faz.\n\nMora em Petrolina ou região e ficou com vontade de experimentar? Comenta LIRA que a gente conversa com você sobre como agendar uma aula experimental.\n\n#LiraAcrobatica #LiraAcrobaticaPetrolina #TreinoDeForca #AcrobaciaAerea #VoareAcrofit',
+ cta:'Comentar LIRA'},
+{id:'p06',n:'06',d:'D+1',dia:'',hora:'D+1 ou D+2 · 18h',f:'Reel',etapa:'descoberta',t:'Tem uma coisa que o treino trouxe além dos movimentos: essa turma.',resp:'Marise + Jon',obj:'Conectar',hhh:'Hero',
+ meta:'Pilar: Comunidade · Funil: Topo / Meio · Público: Alunas, amigas e mulheres do Vale',seo:'confraternização VOARE Acrofit; Rio São Francisco; Petrolina e Juazeiro',
+ funcao:'Topo e meio · Conectar e ampliar alcance · Hero. A confraternização tem potencial de gerar envios e reposts porque as alunas se reconhecem no conteúdo, e o Rio São Francisco cria identificação regional. Halloween teve 4.013 visualizações e 34 envios; o TBT no parque também se destacou. A narrativa precisa mostrar o vínculo através de gestos, conversas e lembranças reais, em vez de apenas montar imagens bonitas do rio. Medir envios, reposts, alcance de não seguidores e visitas ao perfil; não converter a homenagem em anúncio de matrícula.',
+ frames:['0–3s | ABERTURA VISUAL: melhor momento espontâneo do grupo com o rio ao fundo; se não houver, usar chegada ou reação real. TELA: A VOARE FOI PRO RIO. Áudio ambiente primeiro, música entra depois. Voz de Marise: “Dessa vez, a gente marcou um encontro fora do estúdio.”','3–9s | CONTEXTO: 2–3 planos do estúdio em acervo autorizado (treino, professor orientando, alunas juntas) e corte para a confraternização. Narração Marise: “Durante o ano, a gente se encontrou pra aprender movimentos, repetir, treinar e comemorar o que foi dando certo.”','9–17s | CONTRASTE: chegadas, cumprimentos, conversas e risadas reais. Narração Marise: “Hoje a ideia foi encontrar essa mesma turma sem a barra, sem o aro e sem o tecido, só pra aproveitar a companhia umas das outras.” Ajustar se houver algum aparelho no local.','17–25s | PROVA HUMANA: pergunta para uma aluna, fora da câmera: “Qual momento do treino com essa turma você vai levar de 2026?” Usar 4–6s da resposta verdadeira, autorizada. Outra pergunta possível: “O que fez você querer continuar vindo treinar?” Não escrever a resposta pela aluna.','25–33s | PROFESSORES: Jon: “Foi muito bom acompanhar o que vocês foram aprendendo ao longo do ano. Obrigado por fazerem parte da VOARE.” Marise: “E obrigada por toparem esse encontro com a gente!” Gravar como proposta de fala; adaptar ao que aconteceu.','33–40s | ENCERRAMENTO: plano coletivo autorizado, paisagem e som espontâneo. TELA: QUAL MOMENTO DA VOARE FICOU COM VOCÊ? CTA: “Marca aqui quem dividiu os treinos de 2026 com você.”','CORTE DE TESTE 18–22s | Abertura do grupo (0–3), contraste estúdio/rio (3–7), uma frase real de aluna (7–14), plano coletivo e CTA (14–22). Se não houver fala autorizada, manter áudio ambiente e narração dos professores.'],
+ dir:'Captação vertical, planos de 3–5s com áudio natural; não pedir encenação de abraços ou depoimentos. Captar 2 respostas espontâneas e 1 fala de cada professor. Usar cenas reais do estúdio para abrir a narrativa e o rio como mudança de cenário. Roteiro e legenda são condicionais ao evento e aos registros; ajustar fatos antes de publicar. Não pressupor embarcação, acesso público ou atividade acrobática externa. Data/horário e autorização a confirmar. Publicação D+1 ou D+2, 18h proposta.',
+ leg:'Tem uma coisa que os treinos de 2026 trouxeram além dos movimentos: a oportunidade de conhecer pessoas que compartilham a mesma vontade de aprender.\n\nAo longo do ano, a gente se encontrou no estúdio para treinar Tecido, Lira e Pole Sport. Entre uma tentativa e outra, surgiram conversas, incentivos e momentos que mereciam ser lembrados fora da sala de aula também.\n\nDessa vez, nossa confraternização teve o Rio São Francisco como cenário. Foi um momento para encontrar a turma de um jeito diferente, conversar e celebrar o ano que passamos juntos aqui no Vale.\n\nÀs alunas e aos alunos que fizeram parte da VOARE Acrofit em 2026, obrigada por dividirem esse ano com a gente. Foi muito bom acompanhar vocês! 🧡\n\nMarca aqui aquela pessoa que dividiu os treinos com você e conta qual lembrança da VOARE ficou desse ano.\n\n#VoareAcrofit #RioSaoFrancisco #Petrolina #Juazeiro #ValeDoSaoFrancisco',
+ cta:'Marcar colegas e compartilhar'},
+{id:'p07',n:'07',d:'23',dia:'Qua',hora:'12h30',f:'Carrossel',etapa:'decisao',t:'A VOARE faz uma pausa. Janeiro já está nos nossos planos.',resp:'Marise',obj:'Vender',hhh:'Help',
+ meta:'Pilar: Agenda e matrícula · Funil: Fundo · Público: Interessadas e alunas atuais',seo:'matrículas janeiro 2027; aulas de acrobacia em Petrolina',
+ funcao:'Fundo · Vender e informar · Help. A audiência precisa saber quando o estúdio encerra as aulas e como consultar janeiro. A peça reduz dúvidas durante o recesso e transforma interesse em contato, sem anunciar condições comerciais não aprovadas. Medir toques no link e conversas JANEIRO, diferenciando novas matrículas de renovação.',
+ frames:['CAPA — A VOARE faz uma pausa. Janeiro já está nos nossos planos.','23 DE DEZEMBRO — Último dia de aula de 2026. [Confirmar funcionamento antes de publicar.]','A PARTIR DE 24/12 — Pausa de fim de ano nas aulas. O atendimento para informações de janeiro seguirá conforme disponibilidade da equipe.','04 DE JANEIRO — Retorno previsto. [Confirmar se haverá aula nesse dia.]','Quer começar ou voltar? Conte qual modalidade quer conhecer e em qual turno consegue treinar. A equipe consulta as condições para janeiro.','Já faz parte da turma? Fale com a gente sobre sua continuidade. WhatsApp no link da bio.'],
+ dir:'Datas como elementos tipográficos centrais, fundo branco/preto e laranja para destaque. Confirmar divergência sobre o dia 04/01 e atendimento de Marise. Retirar notas internas da arte. Se datas não forem validadas, substituir pelo convite de consulta de janeiro sem calendário.',
+ leg:'Oi, oi, turma! 🪽 Chegamos aos últimos dias de aula de 2026 e queremos deixar a programação de fim de ano organizada pra vocês.\n\nNosso último dia de aula está previsto para 23 de dezembro. A partir do dia 24, faremos uma pausa nas atividades do estúdio, com retorno previsto para 4 de janeiro de 2027.\n\nSe você está pensando em começar no Tecido Acrobático, na Lira ou no Pole Sport em janeiro, aproveita para conversar com a gente sobre as modalidades e os horários. E se você já treina na VOARE ou quer voltar depois de um tempo, também pode consultar as condições de continuidade.\n\nManda JANEIRO pelo WhatsApp no link da bio e conta se quer começar, voltar ou renovar. Vamos consultar as opções para você aqui na VOARE Acrofit, em Petrolina.\n\nBoas festas e até a próxima aula! 🧡\n\n#VoareAcrofit #AulasEmPetrolina #TecidoAcrobatico #LiraAcrobatica #PoleSport',
+ cta:'WhatsApp: JANEIRO'},
+{id:'p08',n:'08',d:'27',dia:'Dom',hora:'18h',f:'Carrossel',etapa:'relacionamento',t:'O que aconteceu entre uma tentativa e outra em 2026.',resp:'Marca coletiva',obj:'Conectar',hhh:'Hub',
+ meta:'Pilar: Prova de evolução · Funil: Meio · Público: Alunas, ex-alunas e seguidoras',seo:'retrospectiva VOARE Acrofit; acrobacia aérea Petrolina',
+ funcao:'Meio · Conectar e reforçar prova · Hub. A retrospectiva precisa evidenciar aprendizagem, orientação e convivência em registros existentes. Não repetir o vídeo da confraternização: aqui o foco é o ano de treino dentro do estúdio. Fortalece percepção de valor e incentiva alunas antigas a se reconhecerem. Medir comentários de lembrança, envios e compartilhamentos nos Stories.',
+ frames:['CAPA — O que aconteceu entre uma tentativa e outra em 2026.','As primeiras aulas — Um aparelho que parecia distante, a explicação do professor e a primeira oportunidade de experimentar. Usar registro identificado e autorizado.','Os treinos — A preparação, os ajustes durante a aula e as repetições que fazem parte da aprendizagem. Usar acervo de treino real.','Os movimentos que saíram — Escolher uma conquista registrada com contexto verdadeiro. Não atribuir evolução a prazo ou treino não comprovado.','Os momentos da turma — As conversas, os incentivos e os encontros que ficaram registrados durante o ano. Escolher imagens em que o contexto seja evidente.','E o que ficou para janeiro? Tem movimento que você quer continuar aprendendo? Conta pra gente qual é.','Obrigada por fazer parte de 2026 com a VOARE. Qual dessas lembranças também é sua?'],
+ dir:'Selecionar acervo por momento real, não por estética apenas. Uma imagem protagonista por card, com texto de contexto. Priorizar registros do estúdio; confraternização pode aparecer apenas se fizer sentido e sem duplicar o Reel. Não criar relatos nem resultados.',
+ leg:'Quando a gente abre os registros de 2026, dá pra lembrar de muito mais coisa do que os movimentos que apareceram no Instagram.\n\nTem imagem de quem estava conhecendo o aparelho, tem professor acompanhando uma tentativa, tem repetição e tem registro da turma reunida. Cada uma dessas cenas conta um pedaço de como foi treinar com a gente ao longo do ano.\n\nReunimos algumas lembranças do Tecido Acrobático, da Lira e do Pole Sport na VOARE Acrofit, aqui em Petrolina. E queremos saber também o que ficou na memória de vocês.\n\nQual movimento você mais gostou de aprender? Qual aula marcou seu ano? E o que você quer continuar praticando em 2027?\n\nConta pra gente nos comentários. Vamos adorar ler as lembranças de vocês! 🧡\n\n#VoareAcrofit #Retrospectiva2026 #AcrobaciaAerea #Petrolina',
+ cta:'Comentar lembrança'},
+{id:'p09',n:'09',d:'30',dia:'Qua',hora:'18h',f:'Reel',etapa:'decisao',t:'Já decidiu qual vai ser o seu próximo desafio em 2027?',resp:'Marise + Jon',obj:'Vender',hhh:'Help',
+ meta:'Pilar: Agenda e matrícula · Funil: Fundo · Público: Mulheres ativas, interessadas e ex-alunas',seo:'aula experimental Petrolina; pole sport; lira e tecido janeiro 2027',
+ funcao:'Fundo · Vender · Help. Encerramento comercial do mês: direciona quem acompanhou as pautas de esporte, modalidade e comunidade a uma conversa concreta de matrícula. A mensagem precisa contemplar quem quer começar e quem quer voltar. Sem anunciar vagas, descontos ou condições em aberto. Medir conversas únicas com palavra JANEIRO, agendamentos, matrículas e reservas separadamente.',
+ frames:['0–3s | MARISE: “Petrolina, qual aparelho você quer conhecer em 2027?” TELA: SEU PRÓXIMO TREINO? Abrir com movimento em um aparelho, seguido dos outros dois.','3–10s | JON: “No Tecido, na Lira e no Pole Sport, você encontra desafios diferentes de força, controle e técnica.” Mostrar os três aparelhos com identificação na tela.','10–17s | MARISE: “Já faz musculação, pilates ou dança? Vem conhecer uma modalidade que pode complementar o que você já pratica.” Mostrar aula orientada.','17–23s | JON: “E se você já treinou com a gente, pode conversar sobre voltar ou continuar em janeiro.” Mostrar alunas em treino, sem prometer agenda.','23–28s | MARISE: “Manda JANEIRO no WhatsApp e conta qual aparelho e turno você prefere.” TELA: JANEIRO NA VOARE · LINK NA BIO.','CORTE DE TESTE 18–20s | Gancho + lista dos aparelhos + convite de quem já treina ou quer voltar + WhatsApp. Manter um único CTA.'],
+ dir:'Alternar professores e aparelhos. Texto na tela identifica cada modalidade, sem poluir o quadro. Gravar fala em blocos e exportar versão curta como alternativa. Consultar condições de janeiro antes de publicar; sem promessa de vaga.',
+ leg:'Tem um aparelho que você ficou com vontade de experimentar em 2026 e ainda não conheceu de perto? Janeiro pode ser uma oportunidade de conversar sobre isso. 😄\n\nAqui na VOARE Acrofit, em Petrolina, você encontra Tecido Acrobático, Lira Acrobática e Pole Sport. São modalidades com desafios próprios de técnica, força e controle corporal. Se você já faz musculação, pilates ou dança, pode conhecer os aéreos como outra possibilidade de treino.\n\nE pra quem já fez parte da nossa turma, queremos saber: você vai continuar na mesma modalidade ou está pensando em voltar para o aparelho em janeiro?\n\nEnvia JANEIRO no WhatsApp pelo link da bio. Conta pra gente se quer começar, retornar ou renovar, qual modalidade chamou sua atenção e em que turno consegue treinar. A equipe consulta as condições e as opções disponíveis.\n\n#VoareAcrofit #AulaExperimentalPetrolina #TecidoAcrobatico #LiraAcrobatica #PoleSport',
+ cta:'WhatsApp: JANEIRO'}
+];
+
+const ST=[
+{d:10,t:'Escuta antes da publicação',f:'Identificar a objeção de preço e não presumir que o conteúdo já saiu. Dia já encerrando: usar como banco se não houver publicação.',fr:[['Enquete','Quando você procura uma atividade nova, o que prefere entender antes de agendar: como é a aula ou quanto custa?','Como é a aula / Quanto custa'],['Marise · vídeo','Oi, oi! A gente recebeu algumas perguntas sobre a experimental e quer explicar direitinho o que acontece quando você vem conhecer um aparelho.',''],['Caixinha','Se você está pensando em vir à VOARE, qual pergunta gostaria de fazer antes de marcar?','Enviar dúvida']]},
+{d:11,t:'O valor da experimental',f:'Tratar a taxa relatada por Marise, demonstrar orientação e gerar conversas. Usar com o post 01 se transferido.',fr:[['Enquete','Você já deixou de experimentar uma atividade porque a primeira aula era paga?','Já / Nunca'],['Marise · vídeo','Aqui na VOARE, a experimental é uma aula. Você conhece o aparelho, conversa com o professor e experimenta a modalidade com orientação.',''],['Prova · vídeo real','Olha um momento de orientação durante o treino. É importante conhecer o que acontece na aula antes de decidir pelo plano.',''],['Feed + link','No post de hoje a gente explica a taxa e como conversar sobre o agendamento. Quer conhecer um aparelho? Manda EXPERIMENTAL.','WhatsApp']]},
+{d:12,t:'Qual aparelho fica em 2027?',f:'Reativar alunas e levantar interesse por continuidade sem divulgar condição comercial.',fr:[['Foto real','Turma, queremos saber dos planos de vocês: qual aparelho vai continuar na rotina em janeiro?','Tecido / Lira'],['Enquete','E quem treina Pole Sport: vai continuar na barra ou está pensando em conhecer outro aparelho também?','Continuar / Conhecer outro'],['Feed','Conta no post de hoje o que você gostaria de continuar aprendendo. Se estiver pensando em voltar, pode conversar com a gente também.','Comentar no feed']]},
+{d:13,t:'A atividade que você já pratica',f:'Conhecer o público ativo que os professores desejam atrair e coletar linguagem para pautas futuras.',fr:[['Enquete','Qual atividade já faz parte da sua semana?','Musculação / Pilates'],['Enquete','Ou seu treino está mais ligado à dança e outras modalidades?','Dança / Outra atividade'],['Caixinha','O que você gostaria de encontrar em um treino diferente do que já faz? Conta pra gente.','Responder']]},
+{d:14,t:'Tecido, Lira ou Pole?',f:'Responder a dúvida real sobre escolha e estimular salvamentos do carrossel.',fr:[['Enquete','Se os três aparelhos estivessem na sua frente agora, qual você teria mais curiosidade de conhecer?','Tecido / Lira'],['Enquete','E a barra de Pole Sport?','Quero conhecer / Já pratiquei'],['Vídeo real','O tecido é flexível, a lira é um aro rígido e o pole é uma barra vertical. Cada aparelho tem uma técnica própria.',''],['Feed + link','No post de hoje a gente explica as diferenças. Salva pra decidir com calma ou chama a gente para conversar sobre a experimental.','WhatsApp']]},
+{d:15,t:'Aula vista de perto',f:'Mostrar o valor do professor através de uma orientação concreta e preparar a pauta esportiva.',fr:[['Vídeo de treino','Quando você vê um movimento pronto no vídeo, nem sempre vê o que foi trabalhado antes dele.',''],['Jon · fala','Aqui eu quero que você observe o momento em que a aluna recebe a orientação e volta a tentar. Cada etapa faz parte do treino.','Validar cena real'],['Caixinha','Que parte do treino aéreo você tem mais curiosidade de entender: preparação física, técnica ou como acontece uma aula?','Enviar dúvida']]},
+{d:16,t:'Os três aparelhos também são esporte',f:'Distribuir o Reel 04 e abrir conversa sobre a dimensão esportiva sem prometer treinamento competitivo.',fr:[['Quiz','Você sabia que Tecido, Lira e Pole também têm competições?','Sabia / Não sabia'],['Jon · vídeo','Existe um trabalho de preparação e técnica por trás do que você vê em uma apresentação. Hoje a gente vai mostrar isso nos três aparelhos.',''],['Reel','Qual desses aparelhos você teria vontade de treinar? Responde no vídeo: TECIDO, LIRA ou POLE.','Comentar no Reel']]},
+{d:17,t:'O desafio da Lira',f:'Distribuir Reel 05 para o público ativo e levar interessadas à experimental.',fr:[['Enquete','Quem já treina musculação ou pilates por aqui? Você já pensou em usar sua força em um aparelho aéreo?','Já pensei / Nunca pensei'],['Jon · vídeo','Na lira, além de sustentar o corpo, você aprende a controlar a posição dele em relação ao aro. Cada movimento tem uma técnica.',''],['Reel','No vídeo de hoje, Jon mostra por que a Lira propõe um desafio diferente para quem já treina.','Comentar LIRA'],['Link','Quer conhecer o aro de perto? Manda LIRA e conta em que turno você consegue treinar.','WhatsApp']]},
+{d:18,t:'O treino que ficou na memória',f:'Coletar relatos voluntários e aquecer a confraternização, se autorizada.',fr:[['Foto coletiva','Se você treinou com a gente este ano, qual momento ficou na sua memória? Pode ser uma aula, um movimento ou uma conversa da turma.',''],['Caixinha','Conta pra gente uma lembrança de 2026 na VOARE.','Sua lembrança'],['Repost','Com autorização, compartilhar uma resposta real e agradecer a pessoa pelo relato. Se não houver resposta, usar registro real de aula.','']]},
+{d:19,t:'Confraternização ou memória da turma',f:'Se a data for confirmada, substituir pelos Stories do módulo especial. Caso contrário, manter a conversa sem anunciar evento.',fr:[['Condicional','Se a confra acontecer hoje, usar a cobertura D na seção Confraternização. Não divulgar ponto de encontro ou logística sem autorização.',''],['Alternativa · acervo','Qual dessas cenas de treino te dá vontade de voltar para o aparelho? Usar um registro real de Tecido, Lira ou Pole.',''],['Caixinha','O que você gostaria de continuar aprendendo em janeiro?','Responder']]},
+{d:20,t:'Pós-encontro ou álbum de treino',f:'Estimular reposts do evento caso realizado; preservar alternativa se adiado.',fr:[['Condicional · vídeo','Se o encontro aconteceu: Um pedacinho da nossa confraternização no Rio São Francisco. Quem estava com a gente?',''],['Reel se publicado','O vídeo do nosso encontro já está no feed. Marca quem dividiu os treinos de 2026 com você.','Compartilhar'],['Alternativa','Se o evento não ocorreu: Qual registro de treino você gostaria de ver de novo no nosso perfil?','Caixinha']]},
+{d:21,t:'Últimos dias de aula',f:'Transformar intenção de dezembro em consulta real, sem prometer horários.',fr:[['Texto','Você está pensando em conhecer um aparelho ainda este ano ou prefere organizar sua rotina para janeiro?','Este ano / Janeiro'],['Marise · vídeo','Nosso último dia de aula está previsto para 23/12. Se quiser conhecer uma modalidade, conversa com a gente para consultar as opções.','Confirmar agenda'],['Link','Se janeiro funciona melhor pra você, manda JANEIRO e conta qual aparelho e turno prefere.','WhatsApp']]},
+{d:22,t:'O que falta saber sobre janeiro?',f:'Levantar objeções antes da pausa, responder apenas informações confirmadas.',fr:[['Caixinha','O que falta saber para você decidir se quer treinar na VOARE em janeiro? Pode perguntar sobre modalidade, experimental ou horário.','Sua dúvida'],['Resposta em vídeo','Marise responde uma pergunta real recebida, com condição e horário verificados. Se não houver resposta, explicar como consultar a experimental.',''],['Link','Quer conversar sobre o seu caso? Manda a modalidade que chamou sua atenção e o turno que cabe na sua rotina.','WhatsApp']]},
+{d:23,t:'Último dia de aula',f:'Informar recesso confirmado e manter canal para janeiro.',fr:[['Vídeo real','Hoje é nosso último dia de aula do ano, conforme a programação confirmada. Que tal contar pra gente o que você quer levar para o próximo treino?',''],['Feed','As datas da pausa e a previsão de retorno estão no post de hoje. Confere antes de organizar sua agenda.',''],['Link','Quer começar, voltar ou renovar em janeiro? Manda JANEIRO pelo WhatsApp.','WhatsApp'],['Equipe','Obrigada por cada aula que vocês dividiram com a gente neste ano. A gente se encontra de novo em janeiro!','']]},
+{d:24,t:'Véspera com a turma',f:'Presença leve e útil, sem pressionar por venda durante a pausa.',fr:[['Foto autorizada','Oi, oi, turma! Hoje a gente deseja que vocês aproveitem a companhia de quem faz bem. Um abraço de toda a VOARE! 🧡',''],['Serviço','Estamos na pausa de fim de ano nas aulas. Se quiser consultar janeiro, use o WhatsApp conforme a disponibilidade de atendimento confirmada.','Link se autorizado']]},
+{d:25,t:'Natal',f:'Manter vínculo com baixa frequência e respeitar o descanso.',fr:[['Arte tipográfica','Feliz Natal, turma VOARE! Que seja um dia de bons encontros, descanso e muita companhia querida. 🧡',''],['Foto autorizada opcional','Um abraço de quem esteve com vocês nos treinos deste ano. Até a próxima aula!','']]},
+{d:26,t:'A vontade de voltar',f:'Reativar ex-alunas sem exigir decisão imediata.',fr:[['Acervo','Lembra desse aparelho? Escolhemos um registro de treino de 2026 pra matar um pouquinho da saudade do estúdio.',''],['Enquete','Se você precisou dar uma pausa nos treinos, tem vontade de voltar em janeiro?','Tenho / Ainda pensando'],['Link','Se quiser entender as opções de retorno, conta qual modalidade você fazia e qual turno funciona hoje.','WhatsApp']]},
+{d:27,t:'O álbum de 2026',f:'Distribuir retrospectiva e recolher relatos de aprendizagem.',fr:[['Feed','Abrimos o álbum de treino de 2026. Tem registro de aula, tentativa, orientação e turma reunida. Já viu?',''],['Caixinha','Qual movimento ou aula você gostaria de acrescentar a essa retrospectiva?','Sua lembrança'],['Repost','Compartilhar relato autorizado e contextualizado; se não houver, mostrar outro registro de acervo identificado.','']]},
+{d:28,t:'Escolha de janeiro',f:'Qualificar demanda por aparelho sem inventar disponibilidade.',fr:[['Enquete','Qual aparelho você quer conhecer ou continuar praticando em janeiro?','Tecido / Lira'],['Enquete','E o Pole Sport, está na sua lista de próximos treinos?','Quero conhecer / Já treino'],['Link','Manda JANEIRO e conta sua escolha. A gente consulta as condições e opções de aula para você.','WhatsApp']]},
+{d:29,t:'Retorno e renovação',f:'Separar quem quer retornar de quem quer renovar e estimular contato voluntário.',fr:[['Texto','Você treinou na VOARE em 2026 e precisou interromper a rotina? Ou já faz parte da turma e quer seguir em janeiro?',''],['Enquete','Qual conversa você quer ter com a gente sobre janeiro?','Voltar / Renovar'],['Link','Conta qual modalidade você pratica ou praticava e em qual turno consegue vir. Vamos consultar as opções.','WhatsApp']]},
+{d:30,t:'Seu próximo desafio',f:'Distribuir o Reel 09 e fechar a campanha de intenção para janeiro.',fr:[['Vídeo real','Petrolina, qual desses três aparelhos despertou sua curiosidade este ano: tecido, aro ou barra?',''],['Reel','Se você já pratica outra atividade física e quer conhecer os aéreos, olha o nosso convite para janeiro.','Assistir'],['Link','Manda JANEIRO. Conta se quer começar, voltar ou renovar e qual modalidade prefere.','WhatsApp']]},
+{d:31,t:'Tchau, 2026',f:'Encerrar o ciclo valorizando experiências reais e deixar expectativa pelo retorno.',fr:[['Equipe · vídeo','Obrigada por dividirem com a gente as aulas, as tentativas e os encontros de 2026. Foi muito bom acompanhar vocês.',''],['Caixinha opcional','Qual aparelho você quer encontrar na sua rotina em 2027?','Responder'],['Arte tipográfica','Feliz 2027, turma VOARE! Até a próxima aula. 🪽','']]}
+];
+
+const Q=[
+{id:'q1',u:1,q:'Conciliação comercial de novembro: Marise informou 11 agendamentos, 9 presenças e 4 matrículas; Jon informou “sem resultados”. Qual registro e qual período valem?',w:'Resultados · metas de dezembro'},
+{id:'q2',u:1,q:'Qual o valor atual da aula experimental (R$ 30 no exemplo da Marise) e as condições de agendamento?',w:'Pauta 01 · stories de 10 e 11/12'},
+{id:'q3',u:1,q:'Data, horário, ponto de encontro e formato da confraternização. A divulgação pode ser pública?',w:'Pauta 06 · Confraternização · stories de 18 a 20/12'},
+{id:'q4',q:'O retorno é em 04/01 com aula nesse dia? Quem atende e em qual janela durante o recesso?',w:'Pauta 07 · stories de 23 e 24/12'},
+{id:'q5',q:'Quais as condições de renovação e de matrícula antecipada para janeiro?',w:'Pautas 07 e 09 · stories de 26 a 30/12'},
+{id:'q6',q:'Capacidade por turma e turnos disponíveis em janeiro.',w:'Atendimento comercial · pauta 09'},
+{id:'q7',q:'Quais entregas do ciclo já foram feitas (inclusive o Reel de 05/12, se contabilizado em dezembro)?',w:'Contagem das 9 pautas'},
+{id:'q8',q:'Jon aprova as descrições técnicas dos aparelhos e a parte competitiva?',w:'Pautas 03, 04 e 05'},
+{id:'q9',q:'As alunas que aparecem nos vídeos e fotos autorizaram o uso da imagem?',w:'Pautas 05, 06 e 08 · stories'},
+{id:'q10',q:'A cobertura presencial da confra será feita pela VOARE ou contratada como adicional?',w:'Escopo da confraternização'},
+{id:'q11',q:'Workshop de Pole de janeiro e número de alunas por turma: há algo confirmado para comunicar?',w:'Pautas de janeiro'}];
+
+const EXTRA_P={
+p01:{g:['“R$ 30 por uma aula? Deixa eu te mostrar o que tem dentro dela.”','“A experimental não é visita. É aula.”'],dm:'Oi, oi! 😄 A aula experimental custa R$ 30 [confirmar] e é uma aula completa, com o professor acompanhando você no aparelho. Me conta: qual modalidade você quer conhecer, Tecido, Lira ou Pole Sport? E qual turno funciona pra você?'},
+p02:{g:['“Tecido, Lira ou Pole: qual fica com você em 2027?”','“Se você só pudesse levar um aparelho para janeiro…”'],dm:'Que bom saber! 🧡 Quer que a gente te mande as opções de horário de [modalidade] para janeiro? É só responder aqui ou chamar no WhatsApp.'},
+p03:{g:['“Nenhuma é a mais fácil. E isso é uma boa notícia.”','“O tecido, o aro ou a barra: qual combina com o seu treino?”'],dm:'Oi, oi! Vi que você está em dúvida entre os aparelhos. Me conta o que você já treina hoje e qual movimento chamou sua atenção, que a gente te ajuda a escolher a experimental.'},
+p04:{g:['“Isso aqui tem competição.”','“Você está assistindo a um esporte.”'],dm:'Oi, oi! 😄 Vi que você quer conhecer [aparelho]. Quer saber sobre a experimental ou sobre matrícula de janeiro? Me conta qual turno funciona pra você.'},
+p05:{g:['“Supino você faz. E sustentar o próprio corpo num aro?”','“A força da academia ajuda. Mas a lira pede outra coisa.”'],dm:'Oi, oi! 😄 Que bom que você quer conhecer a Lira. A experimental é uma aula com o Jon acompanhando você no aro. Qual turno funciona pra você?'},
+p06:{g:['“A VOARE foi pro rio.”','“A turma sem a barra, sem o aro e sem o tecido.”'],dm:''},
+p07:{g:['“Último dia de aula: 23/12. E depois?”','“A VOARE pausa. Janeiro já tem lugar.”'],dm:'Oi, oi! 🪽 Que bom que você quer treinar com a gente! Você quer começar, voltar ou renovar? Me diz qual modalidade e turno você prefere, que vamos consultar as condições e opções.'},
+p08:{g:['“O que não apareceu no Instagram em 2026.”','“Entre uma tentativa e outra.”'],dm:''},
+p09:{g:['“Petrolina, qual aparelho você quer conhecer em 2027?”','“Seu próximo treino pode ser no ar.”'],dm:'Oi, oi! 🪽 Que bom que você quer treinar com a gente! Você quer começar, voltar ou renovar? Me diz qual modalidade e turno você prefere, que vamos consultar as condições e opções.'}};
+const FMT={Reel:'Descoberta e demonstração: é o formato que chega em quem ainda não segue. A abertura mostra o aparelho ou a situação real no primeiro segundo.',Carrossel:'Explicação e decisão: a leitura por etapas organiza a dúvida e a interessada salva para decidir com calma.','Estático':'Intenção de continuidade: uma pergunta direta, lida de uma vez, que convida a responder nos comentários.'};
+
+const ETAPA={descoberta:{l:'Descoberta',x:'Topo de funil. Leva a VOARE para quem ainda não conhece: esporte, desafio na Lira e comunidade no rio.'},consideracao:{l:'Consideração',x:'Meio de funil. Responde às dúvidas que seguram a escolha: qual modalidade é mais fácil.'},decisao:{l:'Decisão',x:'Fundo de funil. Tira a última barreira e leva ao WhatsApp: aula paga, pausa e janeiro.'},relacionamento:{l:'Relacionamento',x:'Mantém alunas e ex-alunas por perto: continuidade em 2027 e o álbum do ano.'}};
+const LAB={aprovada:'Aprovada',ajuste:'Pedir ajuste',trocar:'Trocar pauta'};
+const EXTRA=[{id:'stories',d:'10 a 31/12',t:'Stories diários'},{id:'rio',d:'19/12*',t:'Campanha da confraternização'},{id:'operacao',d:'—',t:'Plano de execução'}];
+let A={},R={},db=null,who='';
+try{who=localStorage.getItem('voare-who')||'';A=JSON.parse(localStorage.getItem('voare-A')||'{}');R=JSON.parse(localStorage.getItem('voare-R')||'{}')}catch(e){}
+const keepLocal=()=>{try{localStorage.setItem('voare-A',JSON.stringify(A));localStorage.setItem('voare-R',JSON.stringify(R))}catch(e){}};
+const sel=document.getElementById('who');sel.value=who;sel.addEventListener('change',()=>{who=sel.value;try{localStorage.setItem('voare-who',who)}catch(e){}});
+const smooth=()=>matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';
+const nl2p=s=>s.split('\n\n').map(x=>`<p>${x}</p>`).join('');
+
+/* funnel */
+const fn=document.getElementById('funnel');
+fn.innerHTML=Object.entries(ETAPA).map(([k,e],i)=>{const ps=P.filter(p=>p.etapa===k);return `<button class="stg s-${k}" data-et="${k}" aria-pressed="false"><span class="n">ETAPA ${i+1}</span><span class="h">${e.l}</span><span class="x">${e.x}</span><span class="c">${ps.length} pautas · ${ps.map(p=>p.n).join(', ')}</span></button>`}).join('');
+fn.addEventListener('click',e=>{const b=e.target.closest('[data-et]');if(!b)return;setF('et',fE===b.dataset.et?'':b.dataset.et);document.getElementById('feed').scrollIntoView({behavior:smooth()})});
+
+/* calendar, Sunday first */
+const byDay={};P.forEach(p=>{if(/^\d+$/.test(p.d))byDay[+p.d]=p});
+const now=new Date(),today=now.getFullYear()===2026&&now.getMonth()===11?now.getDate():0;
+let ch=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=>`<div class="h">${x}</div>`).join('')+'<div class="d empty"></div>'.repeat(2);
+for(let d=1;d<=31;d++){
+ if(d<10){ch+=`<div class="d past"><span class="n">${d}</span></div>`;continue}
+ const p=byDay[d];let inner='';
+ if(p)inner+=`<span class="pt ${p.etapa}"><span class="st" data-st="${p.id}"></span>${p.n} · ${p.f}: ${p.t}</span>`;
+ if(d===19)inner+=`<span class="pt ev">Confra no rio (provisório)</span>`;
+ inner+=`<span class="lbl story">Story</span>`;
+ ch+=`<button class="d${d===today?' today':''}" data-go="${p?p.id:'s'+d}" aria-label="${d} de dezembro: ${p?'Feed e Stories':'Stories'}"><span class="n">${d}</span>${inner}</button>`}
+ch+='<div class="d empty"></div>'.repeat(2);
+document.getElementById('cal').innerHTML=ch;
+
+/* pautas */
+const lista=document.getElementById('lista');
+lista.innerHTML=P.map(p=>{
+ const ex=EXTRA_P[p.id]||{g:[],dm:''};
+ const fr=p.frames.map((f,i)=>{const test=/^CORTE DE TESTE/.test(f);const m=f.match(/^([\d–]+s) \| /);const body=m?`<span class="tm">${m[1]}</span>${f.slice(m[0].length)}`:f;return `<div class="frame${test?' test':''}"><span class="s">${test?'ALT':String(i+1).padStart(2,'0')}</span><div>${body}</div></div>`}).join('');
+ const rot=fr+(ex.g.length?`<div class="dir"><b>GANCHOS ALTERNATIVOS PARA TESTAR</b>${ex.g.join(' · ')}</div>`:'')+`<div class="dir"><b>DIREÇÃO DE PRODUÇÃO</b>${p.dir}</div>`;
+ const leg=`<div class="leg" id="leg-${p.id}">${p.leg}</div><button class="copy" data-copy="${p.id}">Copiar legenda</button>`;
+ const seo=`<div class="kv"><b>SEO</b><span>${p.seo}</span><b>CTA</b><span>${p.cta}</span>${ex.dm?`<b>Resposta pronta</b><span>${ex.dm}</span>`:''}<b>Publicação</b><span>${p.dia?p.dia+', '+p.d+'/12 · ':''}${p.hora}</span><b>Responsável</b><span>${p.resp}</span></div>`;
+ const tb=[['rot','Roteiro'],['leg','Legenda'],['seo','SEO e CTA'],['par','Parecer']];
+ const panels={rot,leg,seo,par:`<div class="appr" data-id="${p.id}"></div>`};
+ const dt=/^\d+$/.test(p.d)?`${p.d}/12<small>${p.dia} · ${p.hora}</small>`:`D+1<small>${p.hora}</small>`;
+ return `<details class="pauta" id="${p.id}" data-f="${p.f}" data-et="${p.etapa}" data-obj="${p.obj}"><summary><div class="dt">${dt}</div><div><div class="no">${p.n} / ${p.f.toUpperCase()}</div><div class="tt">${p.t}</div><div class="tags"><span class="tg ${p.etapa}">${ETAPA[p.etapa].l}</span><span class="tg">${p.obj}</span><span class="tg">${p.resp}</span><span class="tg">${p.hhh}</span></div></div><span class="badge" data-b="${p.id}">Sem resposta</span></summary>
+ <div class="body"><div class="role-strip"><div><b>FUNÇÃO NA ESTRATÉGIA</b>${p.funcao}</div><div><p><b>O QUE O FORMATO FAZ</b>${FMT[p.f]}</p><p><b>PÚBLICO E FUNIL</b>${p.meta}</p></div></div>
+ <div class="tabs" role="tablist">${tb.map((t,i)=>`<button role="tab" id="t-${p.id}-${t[0]}" aria-controls="pn-${p.id}-${t[0]}" aria-selected="${i===0}" tabindex="${i===0?0:-1}">${t[1]}</button>`).join('')}</div>
+ ${tb.map((t,i)=>`<div class="panel" role="tabpanel" id="pn-${p.id}-${t[0]}" aria-labelledby="t-${p.id}-${t[0]}" ${i?'hidden':''}>${panels[t[0]]}</div>`).join('')}</div></details>`}).join('');
+async function copyText(t,b,ok){try{await navigator.clipboard.writeText(t);b.textContent=ok}catch(err){b.textContent='Selecione e copie o texto manualmente'}}
+lista.addEventListener('click',e=>{
+ const tab=e.target.closest('[role=tab]');
+ if(tab){tab.parentElement.querySelectorAll('[role=tab]').forEach(t=>{const on=t===tab;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on});return}
+ const c=e.target.closest('[data-copy]');if(c)copyText(document.getElementById('leg-'+c.dataset.copy).textContent,c,'Legenda copiada');
+});
+lista.addEventListener('keydown',e=>{const tab=e.target.closest('[role=tab]');if(!tab||!['ArrowLeft','ArrowRight'].includes(e.key))return;const ts=[...tab.parentElement.querySelectorAll('[role=tab]')];let i=(ts.indexOf(tab)+(e.key==='ArrowRight'?1:-1)+ts.length)%ts.length;ts[i].focus();ts[i].click()});
+
+/* filters */
+let fE='',fFm='',fO='',fQ='';
+const mk=(el,label,opts,key)=>{el.innerHTML=`<span class="lb">${label}</span>`+opts.map(([k,l])=>`<button data-k="${k}" aria-pressed="${k===''}">${l}</button>`).join('');el.addEventListener('click',e=>{const b=e.target.closest('button');if(b)setF(key,b.dataset.k)})};
+mk(document.getElementById('fEtapa'),'Etapa',[['','Todas'],...Object.entries(ETAPA).map(([k,v])=>[k,v.l])],'et');
+mk(document.getElementById('fFmt'),'Formato',[['','Todos'],['Reel','Reels'],['Carrossel','Carrosséis'],['Estático','Estático'],['pend','Sem resposta']],'fm');
+mk(document.getElementById('fObj'),'Objetivo',[['','Todos'],['Atrair','Atrair'],['Ensinar','Ensinar'],['Conectar','Conectar'],['Vender','Vender']],'ob');
+function setF(key,v){if(key==='et'){fE=v;document.querySelectorAll('#fEtapa button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===v));fn.querySelectorAll('.stg').forEach(b=>b.setAttribute('aria-pressed',b.dataset.et===v))}
+ if(key==='fm'){fFm=v;document.querySelectorAll('#fFmt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===v))}
+ if(key==='ob'){fO=v;document.querySelectorAll('#fObj button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===v))}
+ applyF()}
+document.getElementById('fq').addEventListener('input',e=>{fQ=e.target.value.toLowerCase().trim();applyF()});
+document.getElementById('openAll').addEventListener('click',()=>document.querySelectorAll('.pauta:not([hidden])').forEach(d=>d.open=true));
+document.getElementById('closeAll').addEventListener('click',()=>document.querySelectorAll('.pauta').forEach(d=>d.open=false));
+function applyF(){let n=0;document.querySelectorAll('.pauta').forEach(el=>{let s=(!fE||el.dataset.et===fE)&&(!fO||el.dataset.obj===fO)&&(!fQ||el.textContent.toLowerCase().includes(fQ));if(fFm==='pend')s=s&&!A[el.id]?.status;else if(fFm)s=s&&el.dataset.f===fFm;el.hidden=!s;if(s)n++});document.getElementById('fCount').textContent=`${n} de ${P.length} pautas`}
+function clearF(){fQ='';document.getElementById('fq').value='';setF('et','');setF('fm','');setF('ob','')}
+
+/* stories */
+const WK=[['10 a 13/12',10,13],['14 a 20/12',14,20],['21 a 27/12',21,27],['28 a 31/12',28,31],['Todas',10,31]];
+const wk=document.getElementById('wk');
+wk.innerHTML='<span class="lb">Semana</span>'+WK.map((w,i)=>`<button data-w="${i}" aria-pressed="false">${w[0]}</button>`).join('');
+const DOW=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+function showWeek(i,hl){wk.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===i));const w=WK[i];const ds=ST.filter(s=>s.d>=w[1]&&s.d<=w[2]);
+ document.getElementById('days').innerHTML=ds.map(s=>{const p=byDay[s.d];return `<article class="day${hl===s.d?' hl':''}" id="s${s.d}"><div class="hd"><div class="top2"><b>${String(s.d).padStart(2,'0')}/12</b><span>${DOW[new Date(2026,11,s.d).getDay()]} · ${s.fr.length} telas${p?' · feed: pauta '+p.n:''}</span></div><h3>${s.t}</h3></div><div class="fn"><i>FUNÇÃO NA ESTRATÉGIA</i>${s.f}</div>${s.fr.map((f,j)=>`<div class="sf"><span class="k">${String(j+1).padStart(2,'0')}</span><div><b>${f[0]}</b>${f[1]}${f[2]?`<br><span class="tag">${f[2]}</span>`:''}</div></div>`).join('')}<div class="ft"><button class="copy" data-cs="${s.d}">Copiar sequência</button></div></article>`}).join('');
+ document.getElementById('stCount').textContent=`${ds.length} dias · ${ds.reduce((a,s)=>a+s.fr.length,0)} telas`}
+wk.addEventListener('click',e=>{const b=e.target.closest('button');if(b)showWeek(+b.dataset.w)});
+document.getElementById('days').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;const s=ST.find(x=>x.d===+b.dataset.cs);copyText(s.fr.map((f,j)=>`${j+1}. ${f[0]}\n${f[1]}${f[2]?'\n['+f[2]+']':''}`).join('\n\n'),b,'Sequência copiada')});
+const wkFor=d=>WK.findIndex(w=>d>=w[1]&&d<=w[2]);
+showWeek(today>=10?wkFor(today):0);
+
+/* go to pauta or story */
+function go(id){
+ if(/^p\d\d$/.test(id)){clearF();const d=document.getElementById(id);if(d){d.open=true;d.scrollIntoView({behavior:smooth(),block:'start'})}return}
+ const m=id.match(/^s(\d+)$/);if(m){const d=+m[1];showWeek(wkFor(d),d);const el=document.getElementById('s'+d);if(el)el.scrollIntoView({behavior:smooth(),block:'start'})}}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){e.preventDefault();history.replaceState(null,'','#'+g.dataset.go);go(g.dataset.go)}});
+
+/* approvals */
+document.querySelectorAll('.appr').forEach(box=>{const id=box.dataset.id;
+ box.innerHTML=`<div class="q">Seu parecer</div><div class="choices">${Object.entries(LAB).map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="false">${l}</button>`).join('')}</div>
+ <textarea id="c-${id}" aria-label="Comentário" placeholder="O que muda? Ex.: no card 3, trocar a frase por…"></textarea>
+ <div class="row"><button type="button" class="btn line" data-save="${id}">Salvar comentário</button><span class="saved" id="s-${id}"></span></div>`;
+ box.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(b){save(id,{status:b.dataset.v});return}
+  if(e.target.closest('[data-save]'))save(id,{comentario:document.getElementById('c-'+id).value.trim()})});
+});
+document.addEventListener('input',e=>{if(e.target.matches('.appr textarea'))e.target.dataset.touched='1'});
+
+/* confirmações */
+const qs=document.getElementById('qs');
+if(qs){qs.innerHTML=Q.map(q=>`<div class="resp ${q.u?'urg':''}"><div class="qq">${q.u?'<span class="u">URGENTE</span>':''}${q.q}</div><div class="why">${q.w}</div>
+<textarea id="r-${q.id}" aria-label="Resposta" placeholder="Sua resposta"></textarea><div class="row"><button class="btn line" data-r="${q.id}">Enviar resposta</button><span class="saved" id="rs-${q.id}"></span></div><div class="ans" id="ra-${q.id}"></div></div>`).join('');
+qs.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const id=b.dataset.r;const v=document.getElementById('r-'+id).value.trim();if(v)saveR(id,v)});}
+
+const busy={},queued={};
+async function save(id,patch){
+ const cur=Object.assign({status:'',comentario:''},A[id]||{});
+ if(patch.status&&cur.status===patch.status)patch.status='';
+ const next=Object.assign(cur,patch,{por:who||'Sem nome',em:Date.now()});
+ A[id]=next;keepLocal();renderAll();
+ const s=document.getElementById('s-'+id);
+ if(!db){if(s)s.textContent='Guardado neste aparelho. Envie pelo WhatsApp no Parecer.';return}
+ if(busy[id]){queued[id]=next;return}busy[id]=true;
+ try{await db.doc('pareceres/'+id).set(next);if(s)s.textContent='Salvo. A Débora já recebeu.'}catch(e){if(s)s.textContent='Não salvou online. Use o botão do WhatsApp no Parecer.'}
+ busy[id]=false;if(queued[id]){const n=queued[id];queued[id]=null;try{await db.doc('pareceres/'+id).set(n)}catch(e){}}
+}
+async function saveR(id,v){R[id]={texto:v,por:who||'Sem nome',em:Date.now()};keepLocal();renderAll();const s=document.getElementById('rs-'+id);
+ if(!db){s.textContent='Guardado neste aparelho. Envie pelo WhatsApp no Parecer.';return}
+ try{await db.doc('respostas2/'+id).set(R[id]);s.textContent='Enviado.'}catch(e){s.textContent='Não enviou. Use o botão do WhatsApp no Parecer.'}}
+
+const ALL=[...P.map(p=>({id:p.id,d:/^\d+$/.test(p.d)?p.d+'/12':'D+1/D+2',t:p.n+' · '+p.f+': '+p.t})),...EXTRA];
+const when=t=>{if(!t)return'';const d=new Date(t);return d.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})};
+function renderAll(){
+ const n={aprovada:0,ajuste:0,trocar:0};
+ ALL.forEach(x=>{const a=A[x.id]||{};if(a.status)n[a.status]++;
+  const box=document.querySelector(`.appr[data-id="${x.id}"]`);
+  if(box){box.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===a.status));
+   const ta=document.getElementById('c-'+x.id);if(ta&&document.activeElement!==ta&&!ta.dataset.touched)ta.value=a.comentario||'';
+   const s=document.getElementById('s-'+x.id);if(s&&a.em&&!s.textContent)s.textContent=`${a.status?LAB[a.status]:'Comentário'} · ${a.por||''}, ${when(a.em)}`}
+  const b=document.querySelector(`[data-b="${x.id}"]`);if(b){b.className='badge '+(a.status||'');b.textContent=a.status?LAB[a.status]:'Sem resposta'}
+  const dot=document.querySelector(`[data-st="${x.id}"]`);if(dot)dot.style.background=a.status?'currentColor':'transparent'});
+ Q.forEach(q=>{const r=R[q.id];const el=document.getElementById('ra-'+q.id);if(el)el.textContent=r?`Resposta de ${r.por}, ${when(r.em)}: ${r.texto}`:''});
+ const done=n.aprovada+n.ajuste+n.trocar;
+ document.getElementById('progTxt').textContent=`${done} de ${ALL.length} itens respondidos`;
+ document.getElementById('ringFg').setAttribute('stroke-dashoffset',(100.5*(1-done/ALL.length)).toFixed(1));
+ document.getElementById('sum').innerHTML=`<div><b>${n.aprovada}</b>aprovadas</div><div><b>${n.ajuste}</b>com ajuste</div><div><b>${n.trocar}</b>para trocar</div><div><b>${ALL.length-done}</b>sem resposta</div>`;
+ const tb=document.querySelector('#sumTable tbody');tb.innerHTML='';
+ ALL.forEach(x=>{const a=A[x.id]||{};const tr=document.createElement('tr');[x.d,x.t,a.status?LAB[a.status]:'Sem resposta',a.comentario||'',a.por?`${a.por}, ${when(a.em)}`:''].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td)});tb.appendChild(tr)});
+ let w='*Parecer da VOARE · Dezembro 2026 (V2)*\n'+(who?`Respondido por: ${who}\n`:'')+'\n';
+ ALL.forEach(x=>{const a=A[x.id]||{};w+=`${x.d} · ${x.t}\n→ ${a.status?LAB[a.status]:'Sem resposta'}${a.comentario?`\n   ${a.comentario}`:''}\n\n`});
+ const rs=Q.filter(q=>R[q.id]);if(rs.length){w+='*Confirmações*\n';rs.forEach(q=>{w+=`${q.q}\n→ ${R[q.id].texto}\n\n`})}
+ document.getElementById('wpp').textContent=w.trim();applyF()}
+document.getElementById('copyWpp').addEventListener('click',()=>copyText(document.getElementById('wpp').textContent,document.getElementById('copyMsg'),'Copiado. Agora é só colar no WhatsApp da Débora.'));
+
+const links=[...document.querySelectorAll('#nav a')];
+const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting)links.forEach(l=>{const on=l.getAttribute('href')==='#'+en.target.id;l.classList.toggle('on',on);if(on){const nv=l.parentElement,x=l.offsetLeft-nv.clientWidth/2+l.offsetWidth/2;nv.scrollTo({left:Math.max(0,x)})}})})},{rootMargin:'-45% 0px -50% 0px'});
+links.forEach(l=>{const s=document.querySelector(l.getAttribute('href'));if(s)io.observe(s)});
+
+renderAll();
+if(/^#(p\d\d|s\d+)$/.test(location.hash))setTimeout(()=>go(location.hash.slice(1)),60);else if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)setTimeout(()=>t.scrollIntoView(),60)}
+const st=document.getElementById('dbState');st.textContent='Conectando…';
+(async()=>{try{
+ const timer=setTimeout(()=>{if(!db)st.textContent='Respostas guardadas neste aparelho. Use o WhatsApp no Parecer.'},10000);
+ const d=await claude.use('db');clearTimeout(timer);
+ if(!d){st.textContent='Respostas guardadas neste aparelho. Use o WhatsApp no Parecer.';return}
+ db=d;st.textContent='Conectado: suas respostas chegam direto para a Débora.';
+ db.collection('pareceres').onSnapshot(snap=>{snap.docs.forEach(s=>{const v=s.data();if(v&&typeof v==='object')A[s.id]={status:LAB[v.status]?v.status:'',comentario:String(v.comentario||''),por:String(v.por||''),em:+v.em||0}});keepLocal();renderAll()},()=>{});
+ db.collection('respostas2').onSnapshot(snap=>{snap.docs.forEach(s=>{const v=s.data();if(v&&typeof v==='object')R[s.id]={texto:String(v.texto||''),por:String(v.por||''),em:+v.em||0}});keepLocal();renderAll()},()=>{});
+}catch(e){st.textContent='Respostas guardadas neste aparelho. Use o WhatsApp no Parecer.'}})();
+}
+
+</script>
 </body>
 </html>

@@ -1,74 +1,58 @@
 # Aprovação de grade · VOARE ACROFIT
 
-Site onde a cliente aprova a grade do mês **antes da produção do design**, sem login.
-Cada resposta vai na hora para uma Planilha Google, e a Débora recebe um e-mail.
+O site é **o próprio HTML da grade do mês**, sem mudanças de visual. A cliente abre o link,
+marca o parecer de cada item (Aprovada · Pedir ajuste · Trocar pauta) e cada resposta vai
+na hora para uma Planilha Google, com aviso por e-mail para a Débora.
 
 ## Como funciona
 
-```
-Cliente abre o link do mês ──► site (GitHub Pages)
-        │ toca em Aprovar / Ajustes / Alteração
-        ▼
-Google Apps Script (App da Web) ──► Planilha: Respostas · Status atual · Comentários gerais
-        └──► e-mail para a Débora
-```
+O HTML da grade salva as respostas com `claude.use('db')`. O arquivo `assets/conector.js`
+oferece essa mesma função, mas gravando na planilha através do Google Apps Script.
+Por isso o HTML entra no site praticamente intacto.
 
-- **Sem internet?** A resposta fica guardada no celular da cliente e é reenviada sozinha.
-- **Reabriu o link?** O site busca o status atual na planilha.
-- **Mudou de ideia?** "Mudar minha resposta" atualiza a aba `Status atual`. O histórico completo fica em `Respostas`.
+- **Sem internet?** A resposta fica guardada no aparelho e é reenviada sozinha (aparece um aviso).
+- **Reabriu o link ou outra pessoa abriu?** O site busca o status atual na planilha.
+- **Mudou de ideia?** A aba `Status atual` mostra a última resposta. O histórico completo fica em `Respostas`.
+- **Planilha fora do ar?** O HTML continua funcionando como antes (guarda no aparelho + botão do WhatsApp no Parecer).
 
 ## Pastas
 
 | Caminho | O que é |
 |---|---|
-| `dezembro-2026-77fdd/` | Página do mês (link para a cliente). Cada mês tem a sua pasta. |
-| `dados/2026-12.json` | Conteúdo da grade do mês (copiado sem alterações). |
+| `dezembro-2026-77fdd/index.html` | HTML da grade de dezembro (link para a cliente). |
+| `dados/2026-12.json` | Lista dos itens do mês que a planilha aceita (id, rótulo, título). |
 | `dados/meses.json` | Lista dos meses. A página inicial abre sempre o mais recente. |
-| `midia/2026-12/` | Artes, quando houver (`p01-1.jpg`, `p01-2.jpg`…). |
-| `painel/` | Resumo do mês só para a Débora (pede código). |
-| `assets/config.js` | URL do Apps Script, nomes de quem responde. |
-| `assets/tema.css` | Cores e fontes da marca. |
+| `assets/conector.js` | Liga o HTML à planilha. |
+| `assets/config.js` | URL do Apps Script. |
 | `apps-script/Code.gs` | Código para colar no Google Apps Script. |
-| `marca/` | Arquivos de identidade (logo etc.). |
 
-## Identidade visual usada
+## O que muda no HTML do mês (sempre só isto)
 
-Tirada da grade de dezembro: marrom-quase-preto `#1C1613`, creme `#F5EDE0`, laranja `#E2A04A`,
-terracota `#A9472B`, texto `#4D4038`. Fontes do Google Fonts: **Instrument Serif** (títulos) e **Inter** (texto).
-Logo: o nome "VOARE ACROFIT" escrito. Para usar um arquivo de logo, coloque em `marca/` e preencha
-`LOGO: "marca/logo.png"` em `assets/config.js`.
+1. Depois da linha `<meta name="viewport" …>`, acrescentar `<meta name="robots" content="noindex, nofollow">`.
+2. Logo antes do `<script>` que começa com `{ const P=[`, acrescentar:
+   ```html
+   <script src="../assets/config.js"></script>
+   <script src="../assets/conector.js" data-mes="AAAA-MM"></script>
+   ```
+3. Em dezembro também: retirada a nota interna do post 01 e incluído o prazo na capa.
 
 ## Planilha e Apps Script (uma vez só)
 
-1. Em [sheets.new](https://sheets.new), crie uma planilha chamada **Aprovações VOARE**.
-2. Menu **Extensões > Apps Script**. Apague o que estiver lá e cole todo o `apps-script/Code.gs`.
-3. No topo do código, preencha o `CONFIG`: `EMAIL_DESTINO`, `CODIGO_PAINEL` (invente um) e `SITE_URL`.
-   Esses dados ficam só no Google e nunca vão para o site público.
-4. Salve (💾). No menu de funções, escolha **configurarPlanilha** e clique em **▶ Executar**.
-   Autorize: Revisar permissões > sua conta > Avançado > Acessar (não seguro) > Permitir.
-   (O aviso aparece porque o script é seu e não passou pela verificação do Google. É normal.)
-5. **Implantar > Nova implantação** > engrenagem ⚙ > **App da Web**.
-   Executar como: **Eu**. Quem pode acessar: **Qualquer pessoa**. Clique em **Implantar**.
-6. Copie a **URL do app da Web** (termina em `/exec`) e cole em `assets/config.js`, no `API_URL`.
+1. Em **sheets.new**, crie a planilha **Aprovações VOARE**.
+2. **Extensões > Apps Script**. Apague o que estiver lá e cole todo o `apps-script/Code.gs`.
+3. No `CONFIG`, coloque seu e-mail em `EMAIL_DESTINO`. Ele fica só no Google.
+4. Salve. Escolha a função **configurarPlanilha** e clique em **▶ Executar**. Autorize
+   (Revisar permissões > sua conta > Avançado > Acessar (não seguro) > Permitir).
+5. **Implantar > Nova implantação** > ⚙ **App da Web** > Executar como: **Eu** >
+   Quem pode acessar: **Qualquer pessoa** > **Implantar**.
+6. Copie a URL que termina em `/exec` e coloque em `assets/config.js` (`API_URL`).
 
-Se mudar o código depois: **Implantar > Gerenciar implantações > ✏️ > Versão: Nova versão > Implantar**.
-Assim a URL continua a mesma.
-
-## Testar no computador
-
-Na pasta do projeto:
-
-```bash
-python3 -m http.server 8000
-```
-
-Abra `http://localhost:8000`. Com o `API_URL` vazio, o site fica em **modo de teste**
-(as respostas ficam só no navegador).
+Se mudar o código depois: **Implantar > Gerenciar implantações > ✏️ > Nova versão > Implantar**
+(a URL continua a mesma).
 
 ## Segurança
 
-- Link do mês com trecho aleatório, `noindex` e `robots.txt` bloqueando buscadores.
-- O Apps Script só aceita itens que existem na grade do mês, valida status e tamanho dos textos,
-  usa `LockService`, ignora envio repetido e impede que textos virem fórmula na planilha.
-- O site exibe tudo como texto (nada é interpretado como código).
-- Só o nome de quem respondeu é coletado.
+- Link com trecho aleatório, `noindex` e `robots.txt` bloqueando buscadores.
+- O Apps Script só aceita itens listados em `dados/AAAA-MM.json`, valida status e tamanho dos textos,
+  usa `LockService`, ignora envio repetido e impede que texto vire fórmula na planilha.
+- O e-mail da notificação aparece com o texto escapado. Só o nome de quem respondeu é coletado.
