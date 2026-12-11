@@ -58,6 +58,7 @@ function responder(o, cb) {
 }
 function lerGet(p) {
   try {
+    if (p.acao === 'set') return processar(String(p.payload || '').slice(0, 20000));
     if (p.acao === 'uids') return conferirUids(String(p.lista || '').split(',').slice(0, 30));
     var mes = String(p.mes || ''), col = String(p.colecao || '');
     if (!/^\d{4}-\d{2}$/.test(mes) || !COLECOES[col]) return { ok: false, erro: 'pedido inválido' };
@@ -98,13 +99,16 @@ function uidsGravados() {
 function limparUid(u) { return String(u || '').replace(/[^a-z0-9]/gi, '').slice(0, 40); }
 
 /* ============ Gravação: cada parecer salvo no site ============ */
-function doPost(e) {
+function doPost(e) { return json(processar((e && e.postData && e.postData.contents) || '')); }
+/* Grava uma resposta. Chamado pelo envio normal (doPost) ou pelo caminho de leitura (doGet ?acao=set),
+   que funciona até em navegadores que barram envios. */
+function processar(conteudo) {
   var d = null, r;
-  try { d = JSON.parse((e && e.postData && e.postData.contents) || ''); } catch (err) {}
-  try { r = gravar(e); } catch (err) { console.error(err); r = { ok: false, temporario: true, erro: 'erro inesperado' }; }
+  try { d = JSON.parse(conteudo); } catch (err) {}
+  try { r = gravar({ postData: { contents: conteudo } }); } catch (err) { console.error(err); r = { ok: false, temporario: true, erro: 'erro inesperado' }; }
   var u = d && limparUid(d.uid);
   if (u && !r.ok && !r.temporario) CacheService.getScriptCache().put('erro_' + u, String(r.erro || 'erro'), 21600);
-  return json(r);
+  return r;
 }
 function gravar(e) {
   var d;

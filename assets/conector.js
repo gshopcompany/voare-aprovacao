@@ -99,6 +99,12 @@
       });
     }).catch(function () { return null; });
   }
+  /* Envio pelo mesmo caminho das leituras (<script>), que funciona mesmo quando o navegador barra envios. */
+  function enviarPorLeitura(p) {
+    return jsonp({ acao: 'set', payload: JSON.stringify(p) }, 40000).then(function (r) {
+      return r && typeof r === 'object' && ('ok' in r) && (r.ok || !r.temporario) ? r : null;
+    }, function () { return null; });
+  }
   async function tentar(p) {
     enviar(p);
     var esperas = [1500, 2500, 3000, 4000, 6000, 8000, 10000, 15000];
@@ -106,7 +112,8 @@
       await espera(esperas[i]);
       var r = await confirma(p);
       if (r) return r;
-      if (i === 3) enviar(p); // reenvia uma vez no meio do caminho (a planilha ignora repetidos)
+      if (i === 0 || i === 4) { r = await enviarPorLeitura(p); if (r) return r; }
+      if (i === 3) enviar(p); // reenvia (a planilha ignora repetidos)
     }
     throw new Error('sem confirmação');
   }
