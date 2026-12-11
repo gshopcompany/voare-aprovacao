@@ -10,7 +10,7 @@
  * O e-mail fica SÓ aqui no Google, nunca no site público.
  */
 var CONFIG = {
-  EMAIL_DESTINO: 'CONTATO.GAROTASDEJANEIRO@HOTMAIL.COM',
+  EMAIL_DESTINO: 'COLOQUE_SEU_EMAIL_AQUI',
   SITE_URL: 'https://gshopcompany.github.io/voare-aprovacao', // sem barra no final
   MARCA: 'VOARE',
   MAX_TEXTO: 2000,
