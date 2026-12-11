@@ -20,7 +20,7 @@ var CONFIG = {
 var STATUS = { aprovada: 'Aprovada', ajuste: 'Pedir ajuste', trocar: 'Trocar pauta' };
 var COLECOES = { pareceres: 'itens', respostas2: 'perguntas' };
 var ABAS = {
-  respostas: { nome: 'Respostas', cab: ['Data/hora', 'Mês', 'Item', 'Título', 'Status', 'Comentário', 'Quem respondeu', 'ID'] },
+  respostas: { nome: 'Respostas', cab: ['Data/hora', 'Mês', 'Item', 'Título', 'Status', 'Comentário', 'Quem respondeu', 'ID', 'Código do envio'] },
   status: { nome: 'Status atual', cab: ['Mês', 'ID', 'Item', 'Título', 'Status', 'Comentário', 'Quem respondeu', 'Atualizado em', 'Tipo'] }
 };
 
@@ -49,9 +49,18 @@ function configurarPlanilha() {
 /* ============ Leitura: o site busca o status atual ============ */
 function doGet(e) {
   var p = (e && e.parameter) || {};
+  var cb = /^[A-Za-z_$][\w$]{0,60}$/.test(p.callback || '') ? p.callback : '';
+  return responder(lerGet(p), cb);
+}
+function responder(o, cb) {
+  if (!cb) return json(o);
+  return ContentService.createTextOutput(cb + '(' + JSON.stringify(o) + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+}
+function lerGet(p) {
   try {
+    if (p.acao === 'uids') return conferirUids(String(p.lista || '').split(',').slice(0, 30));
     var mes = String(p.mes || ''), col = String(p.colecao || '');
-    if (!/^\d{4}-\d{2}$/.test(mes) || !COLECOES[col]) return json({ ok: false, erro: 'pedido inválido' });
+    if (!/^\d{4}-\d{2}$/.test(mes) || !COLECOES[col]) return { ok: false, erro: 'pedido inválido' };
     var sh = aba('status'), n = sh.getLastRow(), docs = {};
     if (n >= 2) sh.getRange(2, 1, n - 1, 9).getValues().forEach(function (r) {
       if (textoMes(r[0]) !== mes || String(r[8]) !== col) return;
@@ -59,34 +68,64 @@ function doGet(e) {
       if (col === 'pareceres') docs[String(r[1])] = { status: chaveStatus(r[4]), comentario: String(r[5]), por: String(r[6]), em: em };
       else docs[String(r[1])] = { texto: String(r[5]), por: String(r[6]), em: em };
     });
-    return json({ ok: true, docs: docs });
+    return { ok: true, docs: docs };
   } catch (err) {
-    return json({ ok: false, temporario: true, erro: 'erro ao ler a planilha' });
+    return { ok: false, temporario: true, erro: 'erro ao ler a planilha' };
   }
 }
 
+/* O site pergunta: "o envio X chegou?" Responde pelo cache e, se preciso, pela aba Respostas. */
+function conferirUids(lista) {
+  lista = lista.map(limparUid).filter(String);
+  var cache = CacheService.getScriptCache(), feitos = [], erros = {}, faltam = [];
+  var c = lista.length ? cache.getAll(lista.map(function (u) { return 'uid_' + u; }).concat(lista.map(function (u) { return 'erro_' + u; }))) : {};
+  lista.forEach(function (u) {
+    if (c['uid_' + u]) feitos.push(u); else if (c['erro_' + u]) erros[u] = c['erro_' + u]; else faltam.push(u);
+  });
+  if (faltam.length) {
+    var vistos = uidsGravados();
+    faltam.forEach(function (u) { if (vistos[u]) feitos.push(u); });
+  }
+  return { ok: true, feitos: feitos, erros: erros };
+}
+function uidsGravados() {
+  var sh = aba('respostas'), n = sh.getLastRow(), out = {};
+  if (n < 2) return out;
+  var ini = Math.max(2, n - 1500);
+  sh.getRange(ini, 9, n - ini + 1, 1).getValues().forEach(function (r) { if (r[0]) out[String(r[0])] = true; });
+  return out;
+}
+function limparUid(u) { return String(u || '').replace(/[^a-z0-9]/gi, '').slice(0, 40); }
+
 /* ============ Gravação: cada parecer salvo no site ============ */
 function doPost(e) {
+  var d = null, r;
+  try { d = JSON.parse((e && e.postData && e.postData.contents) || ''); } catch (err) {}
+  try { r = gravar(e); } catch (err) { console.error(err); r = { ok: false, temporario: true, erro: 'erro inesperado' }; }
+  var u = d && limparUid(d.uid);
+  if (u && !r.ok && !r.temporario) CacheService.getScriptCache().put('erro_' + u, String(r.erro || 'erro'), 21600);
+  return json(r);
+}
+function gravar(e) {
   var d;
-  try { d = JSON.parse((e && e.postData && e.postData.contents) || ''); } catch (err) { return json({ ok: false, erro: 'dados inválidos' }); }
-  if (!d || d.acao !== 'set' || typeof d.dados !== 'object' || !d.dados) return json({ ok: false, erro: 'dados inválidos' });
+  try { d = JSON.parse((e && e.postData && e.postData.contents) || ''); } catch (err) { return { ok: false, erro: 'dados inválidos' }; }
+  if (!d || d.acao !== 'set' || typeof d.dados !== 'object' || !d.dados) return { ok: false, erro: 'dados inválidos' };
   var mes = String(d.mes || ''), col = String(d.colecao || ''), id = String(d.id || '');
-  if (!/^\d{4}-\d{2}$/.test(mes) || !COLECOES[col]) return json({ ok: false, erro: 'pedido inválido' });
+  if (!/^\d{4}-\d{2}$/.test(mes) || !COLECOES[col]) return { ok: false, erro: 'pedido inválido' };
 
-  var uid = String(d.uid || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);
+  var uid = limparUid(d.uid);
   var cache = CacheService.getScriptCache();
-  if (uid && cache.get('uid_' + uid)) return json({ ok: true, repetido: true });
 
   var grade;
-  try { grade = lerGrade(mes); } catch (err) { return json({ ok: false, temporario: true, erro: 'não consegui ler a grade do mês' }); }
-  if (!grade) return json({ ok: false, erro: 'mês não encontrado' });
+  try { grade = lerGrade(mes); } catch (err) { return { ok: false, temporario: true, erro: 'não consegui ler a grade do mês' }; }
+  if (!grade) return { ok: false, erro: 'mês não encontrado' };
   var item = grade[COLECOES[col]][id];
-  if (!item) return json({ ok: false, erro: 'item não existe nesta grade' });
+  if (!item) return { ok: false, erro: 'item não existe nesta grade' };
 
   var nome = limpar(d.dados.por, CONFIG.MAX_NOME) || 'Sem nome', st = '', statusTxt, texto;
   if (col === 'pareceres') {
     st = String(d.dados.status || '');
-    if (st && !STATUS[st]) return json({ ok: false, erro: 'status inválido' });
+    if (st && !STATUS[st]) return { ok: false, erro: 'status inválido' };
     texto = limpar(d.dados.comentario, CONFIG.MAX_TEXTO);
     statusTxt = st ? STATUS[st] : (texto ? 'Comentário' : 'Resposta retirada');
   } else {
@@ -95,10 +134,11 @@ function doPost(e) {
   }
 
   var lock = LockService.getScriptLock();
-  if (!lock.tryLock(20000)) return json({ ok: false, temporario: true, erro: 'planilha ocupada' });
+  if (!lock.tryLock(20000)) return { ok: false, temporario: true, erro: 'planilha ocupada' };
   try {
+    if (uid && (cache.get('uid_' + uid) || uidsGravados()[uid])) return { ok: true, repetido: true };
     var agora = new Date();
-    aba('respostas').appendRow([agora, "'" + mes, item.rotulo, seguro(item.titulo), statusTxt, seguro(texto), seguro(nome), id]);
+    aba('respostas').appendRow([agora, "'" + mes, item.rotulo, seguro(item.titulo), statusTxt, seguro(texto), seguro(nome), id, uid ? "'" + uid : '']);
     atualizarStatus([mes, id, item.rotulo, seguro(item.titulo), st ? STATUS[st] : (col === 'pareceres' ? '' : statusTxt), seguro(texto), seguro(nome), agora, col]);
     SpreadsheetApp.flush();
     if (uid) cache.put('uid_' + uid, '1', 21600);
@@ -106,7 +146,7 @@ function doPost(e) {
     lock.releaseLock();
   }
   try { avisar(grade, item, statusTxt, texto, nome, agora); } catch (err) { console.error('E-mail não enviado: ' + err); }
-  return json({ ok: true });
+  return { ok: true };
 }
 
 function atualizarStatus(v) {

@@ -38,38 +38,77 @@
       b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:99;max-width:560px;margin:0 auto;background:#1C1613;color:#F3EADD;border:1px solid #E2A04A;border-radius:14px;padding:12px 14px;font:14px/1.45 Inter,Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.3)';
       document.body.appendChild(b);
     }
-    b.textContent = 'Sem conexão agora. ' + (fila.length === 1 ? 'Sua resposta ficou guardada' : 'Suas ' + fila.length + ' respostas ficaram guardadas') +
-      ' neste aparelho e vai' + (fila.length === 1 ? '' : 'm') + ' ser enviada' + (fila.length === 1 ? '' : 's') + ' sozinha' + (fila.length === 1 ? '' : 's') + ' quando a internet voltar.';
+    b.textContent = 'Enviando para a planilha… ' + (fila.length === 1 ? 'Sua resposta ficou guardada' : 'Suas ' + fila.length + ' respostas ficaram guardadas') +
+      ' neste aparelho e vai' + (fila.length === 1 ? '' : 'm') + ' ser enviada' + (fila.length === 1 ? '' : 's') + ' sozinha' + (fila.length === 1 ? '' : 's') + '. Pode continuar respondendo.';
   }
   function msg(p, texto, depois) {
     var el = document.getElementById((p.colecao === 'pareceres' ? 's-' : 'rs-') + p.id);
     if (!el) return;
     if (depois) setTimeout(function () { el.textContent = texto; }, 0); else el.textContent = texto;
   }
-  function post(p) {
-    return comTempo(fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) })
-      .then(function (r) { return r.json(); }), 60000);
-  }
   function espera(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
   function norm(x) { return String(x == null ? '' : x).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, 2000); }
-  /* Confere na planilha se a resposta já está lá */
-  function confere(p) {
-    return ler(p.colecao).then(function (r) {
-      var d = r && r.ok && (r.docs || {})[p.id];
-      if (!d) return false;
-      if (p.colecao === 'pareceres') return (d.status || '') === (p.dados.status || '') && norm(d.comentario) === norm(p.dados.comentario);
-      return norm(d.texto) === norm(p.dados.texto);
-    }).catch(function () { return false; });
+
+  /* LEITURA: pergunta à planilha por <script> (JSONP), que nenhum bloqueio de navegador impede.
+     Se a planilha ainda estiver com o código antigo, usa o modo antigo (fetch). */
+  var jsonpOk = null;
+  function jsonp(params, ms) {
+    return new Promise(function (ok, nao) {
+      var cb = '__aprov_' + uid(), sc = document.createElement('script'), t;
+      function fim() { clearTimeout(t); try { delete window[cb]; } catch (e) { window[cb] = undefined; } if (sc.parentNode) sc.parentNode.removeChild(sc); }
+      t = setTimeout(function () { fim(); nao(new Error('tempo esgotado')); }, ms || 25000);
+      window[cb] = function (d) { fim(); ok(d); };
+      sc.onerror = function () { fim(); nao(new Error('rede')); };
+      var q = Object.keys(params).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+      sc.src = API + '?' + q + '&callback=' + cb + '&t=' + Date.now();
+      document.head.appendChild(sc);
+    });
   }
-  /* Envio com plano B: se o envio normal falhar (internet lenta, navegador bloqueando a resposta),
-     manda de novo pelo modo simples e confere na planilha. A planilha ignora envios repetidos. */
-  async function tentar(p) {
-    try { return await post(p); } catch (e) {
-      try { await comTempo(fetch(API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) }), 60000); } catch (e2) { throw e; }
-      var esperas = [2500, 5000, 9000];
-      for (var i = 0; i < esperas.length; i++) { await espera(esperas[i]); if (await confere(p)) return { ok: true }; }
-      throw e;
+  function getJson(params) {
+    var q = Object.keys(params).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]); }).join('&');
+    return comTempo(fetch(API + '?' + q).then(function (r) { return r.json(); }), 25000);
+  }
+  function chamar(params) {
+    if (jsonpOk === false) return getJson(params);
+    return jsonp(params).then(function (d) { jsonpOk = true; return d; }, function (e) {
+      if (jsonpOk) throw e;           // a planilha nova já respondeu antes: é problema de rede, não de versão
+      return getJson(params).then(function (d) { jsonpOk = false; return d; });
+    });
+  }
+
+  /* ENVIO: sendBeacon é entregue pelo próprio navegador, mesmo se a página for fechada,
+     e não depende de receber resposta (é aí que os navegadores de celular bloqueavam). */
+  function enviar(p) {
+    var corpo = JSON.stringify(p), foi = false;
+    try { if (navigator.sendBeacon) foi = navigator.sendBeacon(API, new Blob([corpo], { type: 'text/plain;charset=utf-8' })); } catch (e) { foi = false; }
+    if (!foi) {
+      try { fetch(API, { method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: corpo }).catch(function () {}); } catch (e) {}
     }
+  }
+  /* CONFIRMAÇÃO: a planilha diz se recebeu aquele envio (pelo código único dele). */
+  function confirma(p) {
+    return chamar({ acao: 'uids', lista: p.uid }).then(function (r) {
+      if (r && r.ok && r.erros && r.erros[p.uid]) return { ok: false, erro: r.erros[p.uid] };
+      if (r && r.ok && r.feitos) return r.feitos.indexOf(p.uid) >= 0 ? { ok: true } : null;
+      // código antigo na planilha: confere pelo conteúdo
+      return ler(p.colecao).then(function (x) {
+        var d = x && x.ok && (x.docs || {})[p.id];
+        if (!d) return null;
+        var igual = p.colecao === 'pareceres' ? (d.status || '') === (p.dados.status || '') && norm(d.comentario) === norm(p.dados.comentario) : norm(d.texto) === norm(p.dados.texto);
+        return igual ? { ok: true } : null;
+      });
+    }).catch(function () { return null; });
+  }
+  async function tentar(p) {
+    enviar(p);
+    var esperas = [1500, 2500, 3000, 4000, 6000, 8000, 10000, 15000];
+    for (var i = 0; i < esperas.length; i++) {
+      await espera(esperas[i]);
+      var r = await confirma(p);
+      if (r) return r;
+      if (i === 3) enviar(p); // reenvia uma vez no meio do caminho (a planilha ignora repetidos)
+    }
+    throw new Error('sem confirmação');
   }
   function agendar() { clearTimeout(retry); retry = setTimeout(drenar, 20000); }
   function drenar() {
@@ -79,7 +118,6 @@
       while (fila.length) {
         var p = fila[0], r;
         try { r = await tentar(p); } catch (e) { aviso(); agendar(); break; }
-        if (r && r.temporario) { aviso(); agendar(); break; }
         fila.shift(); lsSet(KQ, fila);
         if (r && r.ok) { enviouAlgo = true; if (p.atrasado) msg(p, 'Salvo. A Débora já recebeu.'); }
         else { recusados[p.uid] = (r && r.erro) || 'erro'; console.warn('Resposta recusada pela planilha:', recusados[p.uid]); }
@@ -91,10 +129,7 @@
     return drenando;
   }
 
-  function ler(colecao) {
-    return comTempo(fetch(API + '?acao=ler&mes=' + encodeURIComponent(MES) + '&colecao=' + encodeURIComponent(colecao))
-      .then(function (r) { return r.json(); }), 20000);
-  }
+  function ler(colecao) { return chamar({ acao: 'ler', mes: MES, colecao: colecao }); }
   /* Respostas que o HTML guardou no aparelho (quando não salvou online) e que a planilha ainda não tem:
      são reenviadas sozinhas na primeira leitura. */
   var LOCAL = { pareceres: 'voare-A', respostas2: 'voare-R' }, recuperado = {};
@@ -145,6 +180,7 @@
               msg(p, 'Sua resposta ficou guardada neste aparelho e está sendo enviada. Pode continuar; não precisa salvar de novo.', true);
               throw new Error('sem conexão');
             }
+            msg(p, 'Salvo. A Débora já recebeu.', true);
           });
         }
       };
