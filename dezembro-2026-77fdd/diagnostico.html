@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>VOARE · Diagnóstico das respostas</title>
+<style>
+body{margin:0;background:#1C1613;color:#F3EADD;font:16px/1.5 Inter,Arial,sans-serif;padding:20px 16px 60px}
+h1{font-family:Georgia,serif;font-weight:400;font-size:30px;margin:0 0 6px}
+p{margin:0 0 10px}.n{color:#B9A790;font-size:14px}
+.box{background:#2A221D;border:1px solid #3A2F28;border-radius:14px;padding:14px;margin:14px 0}
+.ok{color:#6CC28A;font-weight:700}.ruim{color:#E58A66;font-weight:700}.esp{color:#E2A04A;font-weight:700}
+button{width:100%;min-height:54px;border:0;border-radius:999px;background:#E2A04A;color:#1C1613;font:700 17px Inter,Arial,sans-serif;margin-top:8px}
+button:disabled{opacity:.6}
+li{margin-bottom:8px}ul{padding-left:20px;margin:6px 0 0}
+</style>
+</head>
+<body>
+<h1>Diagnóstico das respostas</h1>
+<p class="n">Abra esta página no mesmo celular e navegador em que as respostas foram dadas.</p>
+<div class="box" id="b1">Verificando…</div>
+<div class="box" id="b2"></div>
+<button id="env" hidden>Enviar agora as respostas guardadas</button>
+<div class="box" id="b3" hidden></div>
+<p class="n">Tire um print desta tela e mande para a Débora.</p>
+<script src="../assets/config.js?v=6"></script>
+<script>
+(function(){
+var VERSAO='6', MES='2026-12', API=((window.APROV_CONFIG||{}).API_URL||'').trim();
+var NOMES={stories:'Stories diários',rio:'Campanha da confraternização',operacao:'Plano de execução'};
+var LAB={aprovada:'Aprovada',ajuste:'Pedir ajuste',trocar:'Trocar pauta','':'(só comentário)'};
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function nome(id){return NOMES[id]||('Post '+id.replace('p',''))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function jsonp(params,ms){return new Promise(function(ok,nao){var cb='__d_'+uid(),s=document.createElement('script'),t;
+ function fim(){clearTimeout(t);window[cb]=undefined;if(s.parentNode)s.parentNode.removeChild(s)}
+ t=setTimeout(function(){fim();nao(new Error('sem resposta do Google'))},ms||30000);
+ window[cb]=function(d){fim();ok(d)};s.onerror=function(){fim();nao(new Error('o navegador bloqueou o Google'))};
+ s.src=API+'?'+Object.keys(params).map(function(k){return encodeURIComponent(k)+'='+encodeURIComponent(params[k])}).join('&')+'&callback='+cb+'&t='+Date.now();
+ document.head.appendChild(s)})}
+var A={},fila=[];
+try{A=JSON.parse(localStorage.getItem('voare-A')||'{}')||{}}catch(e){}
+try{fila=JSON.parse(localStorage.getItem('aprov:'+MES+':fila')||'[]')||[]}catch(e){}
+var ids=Object.keys(A).filter(function(k){var a=A[k];return a&&(a.status||String(a.comentario||'').trim())});
+var h='<b>Respostas guardadas neste aparelho: '+ids.length+'</b>';
+if(ids.length)h+='<ul>'+ids.map(function(k){var a=A[k];return '<li><b>'+esc(nome(k))+'</b>: '+esc(LAB[a.status||'']||a.status)+(a.comentario?' · “'+esc(a.comentario)+'”':'')+' <span class="n">('+esc(a.por||'sem nome')+')</span></li>'}).join('')+'</ul>';
+else h+='<p class="n">Nenhuma. Se a cliente respondeu neste celular, pode ter sido em aba anônima ou em outro navegador.</p>';
+h+='<p class="n">Aguardando envio: '+fila.length+'</p>';
+$('b2').innerHTML=h;
+if(!API){$('b1').innerHTML='<span class="ruim">❌ Site sem endereço da planilha.</span>';return}
+var linhas=['Versão do site neste celular: <b>'+VERSAO+'</b>'];
+jsonp({acao:'uids',lista:'teste'},20000).then(function(r){
+ if(r&&r.ok&&r.feitos){linhas.push('<span class="ok">✅ Google: código novo, funcionando.</span>');pronto(true)}
+ else{linhas.push('<span class="ruim">❌ Google respondeu, mas com o código ANTIGO. Falta colar o código novo e publicar uma "Nova versão" no Apps Script.</span>');pronto(false)}
+},function(e){
+ fetch(API+'?acao=ler&mes='+MES+'&colecao=pareceres').then(function(r){return r.json()}).then(function(){
+  linhas.push('<span class="ruim">❌ Google está com o código ANTIGO. Falta colar o código novo e publicar uma "Nova versão" no Apps Script.</span>');pronto(false)
+ },function(){linhas.push('<span class="ruim">❌ Este celular não consegue falar com o Google ('+esc(e.message)+'). Teste no 4G e no Wi-Fi.</span>');pronto(false)})
+});
+function pronto(ok){$('b1').innerHTML=linhas.join('<br>');if(ok&&ids.length)$('env').hidden=false}
+$('env').addEventListener('click',async function(){
+ var b=this;b.disabled=true;b.textContent='Enviando…';var out=$('b3');out.hidden=false;out.innerHTML='';
+ var tudo=true;
+ for(var i=0;i<ids.length;i++){var k=ids[i],a=A[k];
+  var p={acao:'set',uid:uid(),mes:MES,colecao:'pareceres',id:k,dados:{status:a.status||'',comentario:a.comentario||'',por:a.por||'Sem nome',em:a.em||Date.now()}};
+  var res;try{res=await jsonp({acao:'set',payload:JSON.stringify(p)},40000)}catch(e){res={ok:false,erro:e.message}}
+  if(!(res&&res.ok))tudo=false;
+  out.innerHTML+='<div>'+(res&&res.ok?'<span class="ok">✅</span> ':'<span class="ruim">❌</span> ')+'<b>'+esc(nome(k))+'</b>'+(res&&res.ok?' salvo na planilha':' — '+esc((res&&res.erro)||'erro'))+'</div>';
+ }
+ if(tudo){try{localStorage.setItem('aprov:'+MES+':fila','[]')}catch(e){}}
+ b.textContent=tudo?'Tudo enviado ✅':'Tentar de novo';b.disabled=false;
+});
+})();
+</script>
+</body>
+</html>
