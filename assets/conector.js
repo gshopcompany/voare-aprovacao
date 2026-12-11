@@ -41,9 +41,14 @@
     b.textContent = 'Sem conexão agora. ' + (fila.length === 1 ? 'Sua resposta ficou guardada' : 'Suas ' + fila.length + ' respostas ficaram guardadas') +
       ' neste aparelho e vai' + (fila.length === 1 ? '' : 'm') + ' ser enviada' + (fila.length === 1 ? '' : 's') + ' sozinha' + (fila.length === 1 ? '' : 's') + ' quando a internet voltar.';
   }
+  function msg(p, texto, depois) {
+    var el = document.getElementById((p.colecao === 'pareceres' ? 's-' : 'rs-') + p.id);
+    if (!el) return;
+    if (depois) setTimeout(function () { el.textContent = texto; }, 0); else el.textContent = texto;
+  }
   function post(p) {
     return comTempo(fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) })
-      .then(function (r) { return r.json(); }), 25000);
+      .then(function (r) { return r.json(); }), 60000);
   }
   function agendar() { clearTimeout(retry); retry = setTimeout(drenar, 20000); }
   function drenar() {
@@ -55,7 +60,8 @@
         try { r = await post(p); } catch (e) { aviso(); agendar(); break; }
         if (r && r.temporario) { aviso(); agendar(); break; }
         fila.shift(); lsSet(KQ, fila);
-        if (r && r.ok) enviouAlgo = true; else { recusados[p.uid] = (r && r.erro) || 'erro'; console.warn('Resposta recusada pela planilha:', recusados[p.uid]); }
+        if (r && r.ok) { enviouAlgo = true; if (p.atrasado) msg(p, 'Salvo. A Débora já recebeu.'); }
+        else { recusados[p.uid] = (r && r.erro) || 'erro'; console.warn('Resposta recusada pela planilha:', recusados[p.uid]); }
       }
       aviso();
       drenando = null;
@@ -86,9 +92,18 @@
         set: function (dados) {
           var p = { acao: 'set', uid: uid(), mes: MES, colecao: partes[0], id: partes[1], dados: dados };
           fila.push(p); lsSet(KQ, fila);
+          msg(p, 'Enviando…');
           return drenar().then(function () {
-            if (recusados[p.uid]) throw new Error(recusados[p.uid]);
-            if (fila.some(function (x) { return x.uid === p.uid; })) throw new Error('sem conexão');
+            if (recusados[p.uid]) {
+              msg(p, 'Não salvou (' + recusados[p.uid] + '). Toque de novo e, se repetir, avise a Débora pelo WhatsApp.', true);
+              throw new Error(recusados[p.uid]);
+            }
+            var pend = fila.filter(function (x) { return x.uid === p.uid; })[0];
+            if (pend) {
+              pend.atrasado = true; lsSet(KQ, fila);
+              msg(p, 'A conexão está lenta. Sua resposta ficou guardada neste aparelho e vai ser enviada sozinha. Pode continuar.', true);
+              throw new Error('sem conexão');
+            }
           });
         }
       };
